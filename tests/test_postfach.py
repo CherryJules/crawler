@@ -167,3 +167,14 @@ def test_is24_unbeschrifteter_preis_ist_kalt():
     a, b = aus_mail(mail("ImmoScout24 <myscout@immobilienscout24.de>", "2 Angebote", html))
     assert (a.kaltmiete, a.gesamtmiete) == (1050, None) and endfilter(a)
     assert b.kaltmiete == 1400 and not endfilter(b)
+
+
+@pytest.mark.parametrize("betreff", ["Neue Nachricht von Max zu: Fahrrad", "Dein Artikel wurde verkauft",
+                                     "Zahlung eingegangen"])
+def test_kleinanzeigen_alltagsmails_ignoriert(betreff):
+    assert aus_mail(mail("Kleinanzeigen <noreply@kleinanzeigen.de>", betreff, "<p>Hallo</p>")) == []
+
+
+def test_kleinanzeigen_suchauftrag_ohne_lesbare_links_meldet_trotzdem():
+    a = aus_mail(mail("Kleinanzeigen <noreply@kleinanzeigen.de>", "Neu: 2 Treffer für Wohnung Lübeck", "<p>…</p>"))
+    assert len(a) == 1 and a[0].id.startswith("mail:")

@@ -174,6 +174,8 @@ def aus_mail(nachricht: EmailMessage) -> list[Angebot]:
             return []  # Angebote erkannt, aber keins in Lübeck
         if _KONTO_MAIL.search(str(nachricht.get("Subject", ""))):
             return []  # Konto-Mails (Bestätigung, Willkommen, Passwort) sind keine Wohnungen
+        if kuerzel == "ka" and not re.search(r"suchauftrag|treffer|anzeige|wohnung", str(nachricht.get("Subject", "")), re.I):
+            return []  # Kleinanzeigen-Alltag (Chat, Kauf, Verkauf) kommt per Weiterleitung mit
         # Format unbekannt: die Mail selbst melden statt sie zu verschlucken.
         angebote.append(_mail_meldung(nachricht, name, sauber(suppe.get_text(" "))[:500]))
     return angebote
