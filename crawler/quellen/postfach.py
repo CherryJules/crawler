@@ -41,6 +41,8 @@ PORTALE = {
 
 _EURO = re.compile(r"(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|eur\b)", re.I)
 _ZIMMER = re.compile(r"(\d+(?:,\d)?)\s*(?:-\s*)?(?:zimmer|zi\b|zi\.)", re.I)
+_KONTO_MAIL = re.compile(r"bestätig|willkommen|registrier|passwort|konto|anmeld|verifizier|aktivier|"
+                         r"newsletter|datenschutz|sicherheit|e-mail-adresse", re.I)
 _FLAECHE = re.compile(r"(\d+(?:,\d+)?)\s*(?:m²|m2\b|qm\b)", re.I)
 
 
@@ -154,6 +156,8 @@ def aus_mail(nachricht: EmailMessage) -> list[Angebot]:
         ))
 
     if not angebote:
+        if _KONTO_MAIL.search(str(nachricht.get("Subject", ""))):
+            return []  # Konto-Mails (Bestätigung, Willkommen, Passwort) sind keine Wohnungen
         # Format unbekannt: die Mail selbst melden statt sie zu verschlucken.
         angebote.append(_mail_meldung(nachricht, name, sauber(suppe.get_text(" "))[:500]))
     return angebote

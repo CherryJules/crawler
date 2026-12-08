@@ -1,3 +1,4 @@
+import pytest
 from email.message import EmailMessage
 
 from crawler.quellen.postfach import aus_mail
@@ -127,3 +128,17 @@ def test_kaputte_mail_blockiert_nichts(monkeypatch):
     schlecht.get_body = lambda preferencelist: (_ for _ in ()).throw(LookupError("unknown charset"))
     a = postfach.alle_aus_mails([schlecht, gut])
     assert {x.id.split(":")[0] for x in a} == {"mail", "ka"}
+
+
+@pytest.mark.parametrize("betreff", [
+    "Bitte bestätige deine E-Mail-Adresse", "Willkommen bei Immowelt!", "Dein Passwort wurde geändert",
+    "Aktiviere dein Konto", "Deine Registrierung bei WG-Gesucht", "Neue Anmeldung in deinem Konto",
+])
+def test_konto_mails_ohne_angebote_werden_ignoriert(betreff):
+    assert aus_mail(mail("WG-Gesucht <mail@wg-gesucht.de>", betreff, "<p>Hallo</p>")) == []
+
+
+def test_konto_mail_mit_angeboten_zaehlt_trotzdem():
+    html = '<div><a href="https://push.search.is24.de/email/expose/168629678">W</a></div>'
+    a = aus_mail(mail("ImmoScout24 <myscout@immobilienscout24.de>", "Willkommen! Deine Suche wurde gespeichert", html))
+    assert [x.id for x in a] == ["is24:168629678"]
