@@ -1,3 +1,6 @@
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
 import requests
 
 from crawler.models import Angebot
@@ -40,10 +43,22 @@ def nachricht_formatieren(a: Angebot, hinweise: list[str]) -> str:
     return "\n".join(zeilen)
 
 
-def senden(text: str, token: str, chat_id: str) -> None:
+NACHTRUHE_VON, NACHTRUHE_BIS = 22, 7  # deutsche Zeit
+BERLIN = ZoneInfo("Europe/Berlin")
+
+
+def nachtruhe(jetzt: datetime) -> bool:
+    stunde = jetzt.astimezone(BERLIN).hour
+    return stunde >= NACHTRUHE_VON or stunde < NACHTRUHE_BIS
+
+
+def senden(text: str, token: str, chat_id: str, jetzt: datetime | None = None) -> None:
+    """Nachts kommen Nachrichten trotzdem sofort an, aber ohne Ton."""
+    still = nachtruhe(jetzt or datetime.now(timezone.utc))
     antwort = requests.post(
         f"https://api.telegram.org/bot{token}/sendMessage",
-        json={"chat_id": chat_id, "text": text, "disable_web_page_preview": True},
+        json={"chat_id": chat_id, "text": text, "disable_web_page_preview": True,
+              "disable_notification": still},
         timeout=20,
     )
     if not antwort.ok or not antwort.json().get("ok"):

@@ -32,3 +32,41 @@ def test_format_nur_warm():
     t = nachricht_formatieren(a(kaltmiete=None, nebenkosten=None, heizkosten=None, gesamtmiete=890, anteile=None),
                               ["nur Warmmiete bekannt"])
     assert "Gesamtmiete 890 €" in t and "Anteile" not in t
+
+
+from datetime import datetime, timezone
+
+from crawler.telegram import nachtruhe
+
+
+def test_nachtruhe_winter():
+    # Dezember: Berlin = UTC+1
+    assert nachtruhe(datetime(2026, 12, 8, 21, 30, tzinfo=timezone.utc))      # 22:30
+    assert nachtruhe(datetime(2026, 12, 9, 5, 59, tzinfo=timezone.utc))       # 06:59
+    assert not nachtruhe(datetime(2026, 12, 9, 6, 0, tzinfo=timezone.utc))    # 07:00
+    assert not nachtruhe(datetime(2026, 12, 8, 20, 59, tzinfo=timezone.utc))  # 21:59
+
+
+def test_nachtruhe_sommer():
+    # Juli: Berlin = UTC+2
+    assert nachtruhe(datetime(2027, 7, 1, 20, 0, tzinfo=timezone.utc))        # 22:00
+    assert not nachtruhe(datetime(2027, 7, 1, 19, 59, tzinfo=timezone.utc))   # 21:59
+
+
+def test_senden_still_in_der_nacht(monkeypatch):
+    import crawler.telegram as t
+    gesendet = {}
+
+    class Antwort:
+        ok = True
+        status_code = 200
+        def json(self): return {"ok": True}
+
+    def post(url, json, timeout):
+        gesendet.update(json)
+        return Antwort()
+    monkeypatch.setattr(t.requests, "post", post)
+    t.senden("x", "tok", "1", jetzt=datetime(2026, 12, 8, 23, 0, tzinfo=timezone.utc))
+    assert gesendet["disable_notification"] is True
+    t.senden("x", "tok", "1", jetzt=datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc))
+    assert gesendet["disable_notification"] is False
