@@ -92,9 +92,15 @@ def _preise(text: str) -> tuple[float | None, float | None]:
 
 
 def _plz(text: str) -> str | None:
-    """Nur Lübecker Postleitzahlen; Telefon- oder Absendernummern sollen nichts aussortieren."""
+    """Lübecker Postleitzahl, oder "235xx", wenn nur "Lübeck"/"Travemünde" dasteht.
+    None heißt: kein Hinweis auf Lübeck. Portal-Mails nennen immer den Ort, so ein
+    Angebot liegt also woanders (z. B. wenn im Suchauftrag der Ort fehlt)."""
     treffer = re.search(r"\b(235\d\d)\b", text)
-    return treffer.group(1) if treffer else None
+    if treffer:
+        return treffer.group(1)
+    if re.search(r"lübeck|luebeck|travemünde|travemuende", text, re.I):
+        return "235xx"
+    return None
 
 
 def _kennung(nachricht: EmailMessage) -> str:
@@ -133,11 +139,16 @@ def aus_mail(nachricht: EmailMessage) -> list[Angebot]:
     links = [(a, _ziel_id(a.get("href", ""), muster)) for a in suppe.find_all("a", href=True)]
     alle_ids = {i for _, i in links if i}
     angebote, gesehen = [], set()
+    fremde_orte = False
     for link, anzeige in links:
         if not anzeige or anzeige in gesehen:
             continue
         gesehen.add(anzeige)
         text = sauber(_block(link, alle_ids, muster).get_text(" "))
+        plz = _plz(text)
+        if plz is None:
+            fremde_orte = True
+            continue
         kalt, warm = _preise(text)
         zimmer = _ZIMMER.search(text)
         flaeche = _FLAECHE.search(text)
@@ -147,7 +158,7 @@ def aus_mail(nachricht: EmailMessage) -> list[Angebot]:
             titel=sauber(link.get_text(" ")) or sauber(nachricht.get("Subject", "")),
             url=_ziel(link["href"], muster, vorlage)[1],
             adresse="",
-            plz=_plz(text),
+            plz=plz,
             zimmer=zahl(zimmer.group(1)) if zimmer else None,
             flaeche=zahl(flaeche.group(1)) if flaeche else None,
             kaltmiete=kalt,
@@ -156,6 +167,8 @@ def aus_mail(nachricht: EmailMessage) -> list[Angebot]:
         ))
 
     if not angebote:
+        if fremde_orte:
+            return []  # Angebote erkannt, aber keins in Lübeck
         if _KONTO_MAIL.search(str(nachricht.get("Subject", ""))):
             return []  # Konto-Mails (Bestätigung, Willkommen, Passwort) sind keine Wohnungen
         # Format unbekannt: die Mail selbst melden statt sie zu verschlucken.

@@ -33,7 +33,7 @@ def test_kleinanzeigen_mehrere_und_tracking_link():
     html = f"""<div><a href="https://click.kleinanzeigen.de/r?u={ziel}">Schöne 3 Zimmer</a>
       <span>23562 Lübeck</span><span>900 €</span></div>
       <div><a href="https://www.kleinanzeigen.de/s-anzeige/wg-zimmer/1111111111-199-1234">WG-Zimmer</a>
-      <span>350 €</span></div>"""
+      <span>350 € · Lübeck</span></div>"""
     a = aus_mail(mail("Kleinanzeigen <noreply@kleinanzeigen.de>", "Neue Anzeigen", html))
     assert [x.id for x in a] == ["ka:2987654321", "ka:1111111111"]
     assert a[0].url == "https://www.kleinanzeigen.de/s-anzeige/schoene-3-zimmer/2987654321-203-1234"
@@ -42,7 +42,7 @@ def test_kleinanzeigen_mehrere_und_tracking_link():
 
 def test_preis_warm_wird_gesamtmiete():
     html = """<div><a href="https://www.immowelt.de/expose/2abcd3e">Wohnung</a>
-      <p>Warmmiete 1.150 € · 3 Zimmer · 80 m²</p></div>"""
+      <p>Warmmiete 1.150 € · 3 Zimmer · 80 m² · Lübeck</p></div>"""
     x = aus_mail(mail("immowelt <service@immowelt.de>", "Neu", html))[0]
     assert x.id == "iw:2abcd3e" and x.gesamtmiete == 1150 and x.kaltmiete is None
 
@@ -50,7 +50,7 @@ def test_preis_warm_wird_gesamtmiete():
 def test_wg_gesucht():
     html = """<div><a href="https://www.wg-gesucht.de/wohnungen-in-Luebeck.73.2.1.0.html">Liste</a></div>
       <div><a href="https://www.wg-gesucht.de/wohnungen-in-Luebeck-St-Lorenz-Nord.12345678.html">3-Zi-Whg</a>
-      <p>1.000 € · 75 m²</p></div>"""
+      <p>1.000 € · 75 m² · Lübeck</p></div>"""
     a = aus_mail(mail("WG-Gesucht <mail@wg-gesucht.de>", "Neu", html))
     assert [x.id for x in a] == ["wgg:12345678"]
 
@@ -80,35 +80,35 @@ def test_is24_push_links_und_dedupe():
 def test_unbeschrifteter_preis_wirft_nicht_raus():
     from crawler.filter import endfilter
     html = """<div><a href="https://www.kleinanzeigen.de/s-anzeige/x/123456789-203-1">3 Zimmer</a>
-      <p>1.300 € · 80 m² · 3 Zimmer</p></div>"""
+      <p>1.300 € · 80 m² · 3 Zimmer · Lübeck</p></div>"""
     x = aus_mail(mail("Kleinanzeigen <noreply@kleinanzeigen.de>", "Neu", html))[0]
     assert x.kaltmiete is None and x.gesamtmiete == 1300 and endfilter(x)
 
 
 def test_kalt_und_warm_beschriftet():
     html = """<div><a href="https://www.immowelt.de/expose/256Q14GY2JL7">W</a>
-      <p>Kaltmiete 1.100 € Warmmiete 1.350 € Kaution 3.300 €</p></div>"""
+      <p>Kaltmiete 1.100 € Warmmiete 1.350 € Kaution 3.300 € Lübeck</p></div>"""
     x = aus_mail(mail("immowelt <service@immowelt.de>", "Neu", html))[0]
     assert x.id == "iw:256Q14GY2JL7" and x.kaltmiete == 1100 and x.gesamtmiete == 1350
 
 
 def test_immowelt_uuid():
-    html = '<div><a href="https://www.immowelt.de/expose/65de0309-bf41-48ce-86fd-6a3441fd0487">W</a></div>'
+    html = '<div><a href="https://www.immowelt.de/expose/65de0309-bf41-48ce-86fd-6a3441fd0487">W</a> Lübeck</div>'
     x = aus_mail(mail("immowelt <service@immowelt.de>", "Neu", html))[0]
     assert x.id == "iw:65de0309-bf41-48ce-86fd-6a3441fd0487"
 
 
 def test_wg_gesucht_mit_ziffern_und_sprache():
-    html = """<div><a href="https://www.wg-gesucht.de/en/1-zimmer-wohnungen-in-Luebeck-Altstadt.87654321.html">A</a></div>"""
+    html = """<div><a href="https://www.wg-gesucht.de/en/1-zimmer-wohnungen-in-Luebeck-Altstadt.87654321.html">A</a> Lübeck</div>"""
     a = aus_mail(mail("WG-Gesucht <mail@wg-gesucht.de>", "Neu", html))
     assert [x.id for x in a] == ["wgg:87654321"]
 
 
 def test_plz_nur_luebeck():
     html = """<div><a href="https://www.kleinanzeigen.de/s-anzeige/x/123456789-203-1">W</a>
-      <p>Tel. 0451 12345 · 3 Zimmer</p></div>"""
+      <p>Tel. 0451 12345 · 3 Zimmer · Lübeck</p></div>"""
     x = aus_mail(mail("Kleinanzeigen <noreply@kleinanzeigen.de>", "Neu", html))[0]
-    assert x.plz is None
+    assert x.plz == "235xx"
 
 
 def test_fallback_id_gehasht_und_eindeutig():
@@ -123,7 +123,7 @@ def test_fallback_id_gehasht_und_eindeutig():
 def test_kaputte_mail_blockiert_nichts(monkeypatch):
     from crawler.quellen import postfach
     gut = mail("Kleinanzeigen <noreply@kleinanzeigen.de>", "Neu",
-               '<div><a href="https://www.kleinanzeigen.de/s-anzeige/x/123456789-203-1">W</a></div>')
+               '<div><a href="https://www.kleinanzeigen.de/s-anzeige/x/123456789-203-1">W</a> Lübeck</div>')
     schlecht = mail("Kleinanzeigen <noreply@kleinanzeigen.de>", "Kaputt", "<p>x</p>")
     schlecht.get_body = lambda preferencelist: (_ for _ in ()).throw(LookupError("unknown charset"))
     a = postfach.alle_aus_mails([schlecht, gut])
@@ -139,6 +139,20 @@ def test_konto_mails_ohne_angebote_werden_ignoriert(betreff):
 
 
 def test_konto_mail_mit_angeboten_zaehlt_trotzdem():
-    html = '<div><a href="https://push.search.is24.de/email/expose/168629678">W</a></div>'
+    html = '<div><a href="https://push.search.is24.de/email/expose/168629678">W</a> Lübeck</div>'
     a = aus_mail(mail("ImmoScout24 <myscout@immobilienscout24.de>", "Willkommen! Deine Suche wurde gespeichert", html))
     assert [x.id for x in a] == ["is24:168629678"]
+
+
+def test_nur_luebeck_aus_mails():
+    html = """<div><a href="https://push.search.is24.de/email/expose/100000001">A</a><p>1.000 € 70 m² 3 Zi. Mitte, Berlin</p></div>
+      <div><a href="https://push.search.is24.de/email/expose/100000002">B</a><p>900 € 75 m² 3 Zi. St. Jürgen, Lübeck</p></div>
+      <div><a href="https://push.search.is24.de/email/expose/100000003">C</a><p>800 € 3 Zi. Travemünde</p></div>"""
+    a = aus_mail(mail("ImmoScout24 <myscout@immobilienscout24.de>", "3 Angebote", html))
+    assert [x.id for x in a] == ["is24:100000002", "is24:100000003"]
+    assert all(x.plz and x.plz.startswith("235") for x in a)
+
+
+def test_nur_fremde_orte_keine_ersatzmeldung():
+    html = '<div><a href="https://push.search.is24.de/email/expose/100000001">A</a><p>3 Zi. Mitte, Berlin</p></div>'
+    assert aus_mail(mail("ImmoScout24 <myscout@immobilienscout24.de>", "1 Angebot", html)) == []
