@@ -1,0 +1,116 @@
+import os
+import sys
+import time
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+import requests
+
+from crawler.filter import endfilter, hinweise, vorfilter
+from crawler.quellen import alle_quellen
+from crawler.state import Zustand, ZustandKaputt, laden, speichern
+from crawler.telegram import nachricht_formatieren, senden
+from crawler.wochenbericht import bericht, faellig
+
+STATE_PFAD = Path("data/state.json")
+KAPUTT_PFAD = Path("data/state.kaputt.json")
+WARN_AB = 2
+
+
+def _quelle_pruefen(quelle, zustand: Zustand, sende, session) -> list:
+    name = quelle.NAME
+    try:
+        angebote = quelle.abrufen(session)
+    except Exception as fehler:  # jede Störung einer Quelle darf die anderen nicht aufhalten
+        zustand.fehler[name] = zustand.fehler.get(name, 0) + 1
+        print(f"{name}: {type(fehler).__name__}: {fehler}", file=sys.stderr)
+        if zustand.fehler[name] >= WARN_AB and name not in zustand.gewarnt:
+            sende(f"⚠️ Crawler: Quelle {name} funktioniert seit {WARN_AB} Läufen nicht "
+                  f"({type(fehler).__name__}). Bitte prüfen.")
+            zustand.gewarnt.add(name)
+        return []
+    zustand.fehler[name] = 0
+    if name in zustand.gewarnt:
+        sende(f"✅ Crawler: Quelle {name} läuft wieder.")
+        zustand.gewarnt.discard(name)
+    return angebote
+
+
+def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause: float = 1.0,
+         sichern: Callable[[Zustand], None] = lambda z: None, stumm: bool = False) -> Zustand:
+    """sichern() läuft nach jeder gesendeten Nachricht, damit ein abgebrochener Lauf nichts doppelt schickt.
+    stumm=True merkt sich alle aktuellen Angebote, ohne etwas zu schicken (Neustart nach kaputtem Zustand)."""
+    for quelle in quellen:
+        try:
+            angebote = _quelle_pruefen(quelle, zustand, sende, session)
+        except Exception as fehler:  # Warnung ließ sich nicht senden: nächster Lauf versucht es erneut
+            print(f"Warnung für {quelle.NAME} nicht gesendet: {fehler}", file=sys.stderr)
+            continue
+        for angebot in angebote:
+            if angebot.id in zustand.gesehen:
+                continue
+            if stumm:
+                zustand.gesehen.add(angebot.id)
+                continue
+            if not vorfilter(angebot):
+                zustand.gesehen.add(angebot.id)
+                continue
+            try:
+                angebot = quelle.details_abrufen(session, angebot)
+            except Exception as fehler:
+                print(f"{quelle.NAME} {angebot.id}: Details fehlen ({fehler})", file=sys.stderr)
+            time.sleep(pause)
+            if not endfilter(angebot):
+                zustand.gesehen.add(angebot.id)
+                continue
+            try:
+                sende(nachricht_formatieren(angebot, hinweise(angebot)))
+            except Exception as fehler:
+                print(f"Senden fehlgeschlagen für {angebot.id}: {fehler}", file=sys.stderr)
+                continue
+            zustand.gesehen.add(angebot.id)
+            zustand.treffer_woche += 1
+            sichern(zustand)
+    return zustand
+
+
+def main() -> int:
+    token = os.environ["TELEGRAM_TOKEN"]
+    chat_id = os.environ["TELEGRAM_CHAT_ID"]
+
+    def sende(text: str) -> None:
+        senden(text, token, chat_id)
+
+    try:
+        zustand = laden(STATE_PFAD)
+        # Fehlt der Zustand, obwohl schon einmal einer kaputtging, still neu anfangen.
+        stumm = zustand.erster_lauf and KAPUTT_PFAD.exists()
+    except ZustandKaputt:
+        # Kaputte Datei beiseitelegen und neu anfangen; aktuelle Angebote still übernehmen,
+        # damit nichts doppelt kommt und die Warnung nur einmal erscheint.
+        STATE_PFAD.replace(KAPUTT_PFAD)
+        try:
+            sende("⚠️ Crawler: data/state.json war beschädigt und wurde neu angelegt "
+                  "(alte Datei: data/state.kaputt.json). Aktuelle Angebote wurden still übernommen.")
+        except Exception as fehler:
+            print(f"Warnung nicht gesendet: {fehler}", file=sys.stderr)
+        zustand, stumm = laden(STATE_PFAD), True
+    quellen = alle_quellen()
+    with requests.Session() as session:
+        zustand = lauf(quellen, zustand, sende, session, stumm=stumm,
+                       sichern=lambda z: speichern(z, STATE_PFAD, date.today()))
+    jetzt = datetime.now(timezone.utc)
+    if faellig(jetzt, zustand.letzte_wochenmeldung):
+        try:
+            sende(bericht(zustand, [q.NAME for q in quellen]))
+            zustand.treffer_woche = 0
+            zustand.letzte_wochenmeldung = jetzt.date().isoformat()
+        except Exception as fehler:
+            print(f"Wochenbericht nicht gesendet: {fehler}", file=sys.stderr)
+    speichern(zustand, STATE_PFAD, date.today())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,169 @@
+from crawler.main import lauf
+from crawler.models import Angebot
+from crawler.state import Zustand
+
+
+def angebot(id="q:1", **kw):
+    basis = dict(quelle="Q", id=id, titel="3-Zimmer-Wohnung", url="u", plz="23558",
+                 zimmer=3, kaltmiete=800, nebenkosten=200)
+    basis.update(kw)
+    return Angebot(**basis)
+
+
+class FakeQuelle:
+    def __init__(self, name, angebote=None, fehler=None, detail_fehler=False):
+        self.NAME, self.angebote, self.fehler = name, angebote or [], fehler
+        self.detail_fehler, self.detail_aufrufe = detail_fehler, 0
+
+    def abrufen(self, session):
+        if self.fehler:
+            raise self.fehler
+        return list(self.angebote)
+
+    def details_abrufen(self, session, a):
+        self.detail_aufrufe += 1
+        if self.detail_fehler:
+            raise ConnectionError("weg")
+        return a
+
+
+def leer():
+    return Zustand(set(), {}, set(), "", True)
+
+
+def starte(quellen, z, sende_fehler=False):
+    gesendet = []
+
+    def sende(text):
+        if sende_fehler:
+            raise RuntimeError("telegram down")
+        gesendet.append(text)
+    z = lauf(quellen, z, sende, session=None, pause=0)
+    return z, gesendet
+
+
+def test_neu_wird_gesendet_und_gemerkt():
+    z, s = starte([FakeQuelle("Q", [angebot()])], leer())
+    assert len(s) == 1 and "q:1" in z.gesehen
+
+
+def test_zweiter_lauf_still():
+    q = FakeQuelle("Q", [angebot()])
+    z, _ = starte([q], leer())
+    z, s = starte([q], z)
+    assert s == []
+
+
+def test_unpassend_gemerkt_ohne_nachricht():
+    q = FakeQuelle("Q", [angebot(zimmer=2)])
+    z, s = starte([q], leer())
+    assert s == [] and "q:1" in z.gesehen and q.detail_aufrufe == 0
+
+
+def test_endfilter_nach_details():
+    q = FakeQuelle("Q", [angebot(nebenkosten=None, kaltmiete=1100)])
+    q.details_abrufen = lambda session, a: Angebot(**{**a.__dict__, "nebenkosten": 300})
+    z, s = starte([q], leer())
+    assert s == [] and "q:1" in z.gesehen
+
+
+def test_senden_scheitert():
+    z, _ = starte([FakeQuelle("Q", [angebot()])], leer(), sende_fehler=True)
+    assert "q:1" not in z.gesehen
+
+
+def test_quelle_kaputt_andere_laufen():
+    z, s = starte([FakeQuelle("A", fehler=TimeoutError("x")), FakeQuelle("B", [angebot("b:1")])], leer())
+    assert len(s) == 1 and "b:1" in z.gesehen and z.fehler["A"] == 1
+
+
+def test_warnung_nach_zwei_fehlern():
+    q = FakeQuelle("A", fehler=TimeoutError("x"))
+    z, s1 = starte([q], leer())
+    z, s2 = starte([q], z)
+    z, s3 = starte([q], z)
+    assert s1 == [] and len(s2) == 1 and "A" in s2[0] and "TimeoutError" in s2[0] and s3 == []
+
+
+def test_entwarnung():
+    q = FakeQuelle("A", fehler=TimeoutError("x"))
+    z, _ = starte([q], leer())
+    z, _ = starte([q], z)
+    q.fehler = None
+    z, s = starte([q], z)
+    assert s == ["✅ Crawler: Quelle A läuft wieder."] and z.fehler.get("A", 0) == 0 and "A" not in z.gewarnt
+
+
+def test_details_fehler_nutzt_listendaten():
+    z, s = starte([FakeQuelle("Q", [angebot()], detail_fehler=True)], leer())
+    assert len(s) == 1 and "q:1" in z.gesehen
+
+
+def test_zustand_wird_nach_jedem_senden_gesichert():
+    gesichert = []
+    z = lauf([FakeQuelle("Q", [angebot("q:1"), angebot("q:2")])], leer(), lambda t: None,
+             session=None, pause=0, sichern=lambda z: gesichert.append(set(z.gesehen)))
+    assert {"q:1"} in gesichert and {"q:1", "q:2"} in gesichert
+
+
+def test_treffer_werden_gezaehlt():
+    z, _ = starte([FakeQuelle("Q", [angebot("q:1"), angebot("q:2", zimmer=2)])], leer())
+    assert z.treffer_woche == 1
+
+
+def test_stumm_merkt_alles_ohne_senden():
+    z = lauf([FakeQuelle("Q", [angebot("q:1")])], leer(), lambda t: (_ for _ in ()).throw(AssertionError(t)),
+             session=None, pause=0, stumm=True)
+    assert "q:1" in z.gesehen and z.treffer_woche == 0
+
+
+def test_main_kaputter_zustand_neustart_still(tmp_path, monkeypatch):
+    import crawler.main as m
+    (tmp_path / "state.json").write_text("{kaputt", encoding="utf-8")
+    monkeypatch.setattr(m, "STATE_PFAD", tmp_path / "state.json")
+    monkeypatch.setattr(m, "KAPUTT_PFAD", tmp_path / "state.kaputt.json")
+    monkeypatch.setattr(m, "alle_quellen", lambda: [FakeQuelle("Q", [angebot("q:1")])])
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    gesendet = []
+    monkeypatch.setattr(m, "senden", lambda text, token, chat: gesendet.append(text))
+    monkeypatch.setenv("TELEGRAM_TOKEN", "t")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "c")
+    assert m.main() == 0
+    assert len([t for t in gesendet if "beschädigt" in t]) == 1
+    assert not any("3-Zimmer" in t for t in gesendet)
+    assert (tmp_path / "state.kaputt.json").exists()
+    assert "q:1" in m.laden(tmp_path / "state.json").gesehen
+    gesendet.clear()
+    assert m.main() == 0 and not any("beschädigt" in t for t in gesendet)
+
+
+def test_main_kaputt_und_telegram_down(tmp_path, monkeypatch):
+    import crawler.main as m
+    (tmp_path / "state.json").write_text("{kaputt", encoding="utf-8")
+    monkeypatch.setattr(m, "STATE_PFAD", tmp_path / "state.json")
+    monkeypatch.setattr(m, "KAPUTT_PFAD", tmp_path / "state.kaputt.json")
+    monkeypatch.setattr(m, "alle_quellen", lambda: [FakeQuelle("Q", [angebot("q:1")])])
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+
+    def kaputt(text, token, chat):
+        raise RuntimeError("telegram down")
+    monkeypatch.setattr(m, "senden", kaputt)
+    monkeypatch.setenv("TELEGRAM_TOKEN", "t")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "c")
+    assert m.main() == 0
+    assert "q:1" in m.laden(tmp_path / "state.json").gesehen
+
+
+def test_main_fehlender_zustand_neben_kaputtem_ist_still(tmp_path, monkeypatch):
+    import crawler.main as m
+    (tmp_path / "state.kaputt.json").write_text("{kaputt", encoding="utf-8")
+    monkeypatch.setattr(m, "STATE_PFAD", tmp_path / "state.json")
+    monkeypatch.setattr(m, "KAPUTT_PFAD", tmp_path / "state.kaputt.json")
+    monkeypatch.setattr(m, "alle_quellen", lambda: [FakeQuelle("Q", [angebot("q:1")])])
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    gesendet = []
+    monkeypatch.setattr(m, "senden", lambda text, token, chat: gesendet.append(text))
+    monkeypatch.setenv("TELEGRAM_TOKEN", "t")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "c")
+    assert m.main() == 0
+    assert not any("3-Zimmer" in t for t in gesendet)
