@@ -70,13 +70,14 @@ def _ziel_id(href: str, muster: str) -> str | None:
     return ziel[0] if ziel else None
 
 
-def _preise(text: str) -> tuple[float | None, float | None]:
+def _preise(text: str, unbeschriftet_kalt: bool = False) -> tuple[float | None, float | None]:
     """(kaltmiete, gesamtmiete).
 
     Kaltmiete nur, wenn der Betrag eindeutig so beschriftet ist. Ein unbeschrifteter
     Betrag landet bei der Gesamtmiete: damit wird nichts aussortiert, die Nachricht
-    bekommt nur den Hinweis "nur Warmmiete bekannt". Kaution, Provision, Kaufpreis
-    und Suchgrenzen ("bis 1.000 €") werden übersprungen."""
+    bekommt nur den Hinweis "nur Warmmiete bekannt". Ausnahme: Portale, deren Mails
+    unbeschriftet die Kaltmiete zeigen (ImmoScout24), mit unbeschriftet_kalt=True.
+    Kaution, Provision, Kaufpreis und Suchgrenzen ("bis 1.000 €") werden übersprungen."""
     kalt = warm = None
     for treffer in _EURO.finditer(text):
         vorher = text[max(0, treffer.start() - 14):treffer.start()].lower()
@@ -84,7 +85,9 @@ def _preise(text: str) -> tuple[float | None, float | None]:
         if re.search(r"kaution|provision|kauf", vorher) or re.search(r"\b(bis|ab)\s*$", vorher):
             continue
         betrag = zahl(treffer.group(1))
-        if re.search(r"kalt|netto|grundmiete", vorher) or re.match(r"\s*(kalt|netto|grundmiete)", nachher):
+        beschriftet_warm = re.search(r"warm|gesamt|inkl", vorher) or re.match(r"\s*(warm|gesamt|inkl)", nachher)
+        if re.search(r"kalt|netto|grundmiete", vorher) or re.match(r"\s*(kalt|netto|grundmiete)", nachher) \
+                or (unbeschriftet_kalt and not beschriftet_warm):
             kalt = kalt if kalt is not None else betrag
         else:
             warm = warm if warm is not None else betrag
@@ -149,7 +152,7 @@ def aus_mail(nachricht: EmailMessage) -> list[Angebot]:
         if plz is None:
             fremde_orte = True
             continue
-        kalt, warm = _preise(text)
+        kalt, warm = _preise(text, unbeschriftet_kalt=(kuerzel == "is24"))
         zimmer = _ZIMMER.search(text)
         flaeche = _FLAECHE.search(text)
         angebote.append(Angebot(

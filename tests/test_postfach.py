@@ -156,3 +156,14 @@ def test_nur_luebeck_aus_mails():
 def test_nur_fremde_orte_keine_ersatzmeldung():
     html = '<div><a href="https://push.search.is24.de/email/expose/100000001">A</a><p>3 Zi. Mitte, Berlin</p></div>'
     assert aus_mail(mail("ImmoScout24 <myscout@immobilienscout24.de>", "1 Angebot", html)) == []
+
+
+def test_is24_unbeschrifteter_preis_ist_kalt():
+    from crawler.filter import endfilter
+    html = """<div><a href="https://push.search.is24.de/email/expose/100000005">A</a>
+      <p>1.050 € 77 m² 3 Zi. St. Jürgen, Lübeck</p></div>
+      <div><a href="https://push.search.is24.de/email/expose/100000006">B</a>
+      <p>1.400 € 90 m² 4 Zi. Moisling, Lübeck</p></div>"""
+    a, b = aus_mail(mail("ImmoScout24 <myscout@immobilienscout24.de>", "2 Angebote", html))
+    assert (a.kaltmiete, a.gesamtmiete) == (1050, None) and endfilter(a)
+    assert b.kaltmiete == 1400 and not endfilter(b)
