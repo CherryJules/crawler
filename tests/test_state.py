@@ -50,3 +50,10 @@ def test_alte_datei_ohne_neue_felder(tmp_path):
     p.write_text('{"gesehen": ["a"], "fehler": {}, "gewarnt": [], "zuletzt_aktiv": "2026-12-08"}', encoding="utf-8")
     neu = laden(p)
     assert neu.treffer_woche == 0 and neu.letzte_wochenmeldung == ""
+
+
+def test_adressen_rundreise(tmp_path):
+    p = tmp_path / "state.json"
+    z = Zustand({"a"}, {}, set(), "", False, adressen={"moislingerallee12|72": "q:1"})
+    speichern(z, p, date(2026, 12, 8))
+    assert laden(p).adressen == {"moislingerallee12|72": "q:1"}

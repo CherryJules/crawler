@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import time
 from datetime import date, datetime, timezone
@@ -16,6 +17,21 @@ from crawler.wochenbericht import bericht, faellig
 STATE_PFAD = Path("data/state.json")
 KAPUTT_PFAD = Path("data/state.kaputt.json")
 WARN_AB = 2
+
+
+def schluessel(a) -> str | None:
+    """Straße + Hausnummer + gerundete Fläche, um dieselbe Wohnung bei zwei Anbietern zu erkennen.
+    Ohne Hausnummer oder Fläche kein Schlüssel: lieber doppelt melden als falsch zusammenlegen."""
+    if a.flaeche is None:
+        return None
+    teil = a.adresse.split(",")[0].lower()
+    teil = re.sub(r"\b\d{5}\b.*", "", teil)              # PLZ und Ort abschneiden
+    teil = re.sub(r"stra(ß|ss)e\b|str\.", "str", teil)
+    treffer = re.match(r"(.*?)(\d+)\s*([a-z]?)\b", teil)
+    if not treffer or not re.search(r"[a-zäöü]", treffer.group(1)):
+        return None
+    strasse = re.sub(r"[^a-zäöü]", "", treffer.group(1))
+    return f"{strasse}{treffer.group(2)}{treffer.group(3)}|{round(a.flaeche)}"
 
 
 def _quelle_pruefen(quelle, zustand: Zustand, sende, session) -> list:
@@ -64,13 +80,20 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
             if not endfilter(angebot):
                 zustand.gesehen.add(angebot.id)
                 continue
+            k = schluessel(angebot)
+            doppelt = k is not None and k in zustand.adressen
+            text = (f"↪️ Dieselbe Wohnung ({angebot.adresse}) gibt es auch bei {angebot.quelle}:\n{angebot.url}"
+                    if doppelt else nachricht_formatieren(angebot, hinweise(angebot)))
             try:
-                sende(nachricht_formatieren(angebot, hinweise(angebot)))
+                sende(text)
             except Exception as fehler:
                 print(f"Senden fehlgeschlagen für {angebot.id}: {fehler}", file=sys.stderr)
                 continue
             zustand.gesehen.add(angebot.id)
-            zustand.treffer_woche += 1
+            if not doppelt:
+                zustand.treffer_woche += 1
+                if k:
+                    zustand.adressen[k] = angebot.id
             sichern(zustand)
     return zustand
 

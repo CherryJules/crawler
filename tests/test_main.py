@@ -167,3 +167,24 @@ def test_main_fehlender_zustand_neben_kaputtem_ist_still(tmp_path, monkeypatch):
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "c")
     assert m.main() == 0
     assert not any("3-Zimmer" in t for t in gesendet)
+
+
+from crawler.main import schluessel
+
+
+def test_schluessel():
+    a = angebot(adresse="Moislinger Allee 12, 23558 Lübeck", flaeche=72.4)
+    b = angebot(adresse="Moislinger Allee 12 23558 Lübeck", flaeche=72.0)
+    c = angebot(adresse="Moislinger Allee 14, 23558 Lübeck", flaeche=72.4)
+    assert schluessel(a) == schluessel(b) != schluessel(c)
+    assert schluessel(angebot(adresse="Fischstraße 28a", flaeche=80)) == schluessel(angebot(adresse="Fischstr. 28 a", flaeche=80))
+    assert schluessel(angebot(adresse="23558 Lübeck", flaeche=70)) is None      # keine Hausnummer
+    assert schluessel(angebot(adresse="Moislinger Allee 12")) is None          # keine Fläche
+
+
+def test_doppelte_wohnung_nur_kurzer_hinweis():
+    a = angebot("q:1", adresse="Moislinger Allee 12, 23558 Lübeck", flaeche=72)
+    b = angebot("r:9", quelle="R", url="https://r.de/9", adresse="Moislinger Allee 12, 23558 Lübeck", flaeche=72)
+    z, s = starte([FakeQuelle("Q", [a]), FakeQuelle("R", [b])], leer())
+    assert len(s) == 2 and "Dieselbe Wohnung" in s[1] and "https://r.de/9" in s[1]
+    assert z.treffer_woche == 1 and {"q:1", "r:9"} <= z.gesehen

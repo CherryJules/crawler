@@ -1,5 +1,5 @@
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
@@ -17,6 +17,7 @@ class Zustand:
     erster_lauf: bool
     treffer_woche: int = 0
     letzte_wochenmeldung: str = ""
+    adressen: dict[str, str] = field(default_factory=dict)  # Adresse+Fläche -> erste ID
 
 
 def laden(pfad: Path) -> Zustand:
@@ -32,6 +33,7 @@ def laden(pfad: Path) -> Zustand:
             erster_lauf=False,
             treffer_woche=int(daten.get("treffer_woche", 0)),
             letzte_wochenmeldung=daten.get("letzte_wochenmeldung", ""),
+            adressen=dict(daten.get("adressen", {})),
         )
     except (ValueError, KeyError, TypeError, AttributeError) as fehler:
         raise ZustandKaputt(str(fehler)) from fehler
@@ -48,6 +50,7 @@ def speichern(z: Zustand, pfad: Path, heute: date) -> None:
         "zuletzt_aktiv": heute.isoformat(),
         "treffer_woche": z.treffer_woche,
         "letzte_wochenmeldung": z.letzte_wochenmeldung,
+        "adressen": dict(sorted(z.adressen.items())),
     }
     pfad.parent.mkdir(parents=True, exist_ok=True)
     pfad.write_text(json.dumps(daten, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
