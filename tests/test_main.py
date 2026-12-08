@@ -188,3 +188,15 @@ def test_doppelte_wohnung_nur_kurzer_hinweis():
     z, s = starte([FakeQuelle("Q", [a]), FakeQuelle("R", [b])], leer())
     assert len(s) == 2 and "Dieselbe Wohnung" in s[1] and "https://r.de/9" in s[1]
     assert z.treffer_woche == 1 and {"q:1", "r:9"} <= z.gesehen
+
+
+def test_anfrage_als_zweite_nachricht():
+    gesendet = []
+    z = lauf([FakeQuelle("Q", [angebot("q:1")]), FakeQuelle("R", [angebot("r:1", adresse="")])],
+             leer(), gesendet.append, None, pause=0, vorlage="Anfrage für {wohnung}")
+    assert len(gesendet) == 4 and gesendet[1] == "Anfrage für 3-Zimmer-Wohnung" and z.treffer_woche == 2
+
+
+def test_ohne_vorlage_keine_anfrage():
+    z, s = starte([FakeQuelle("Q", [angebot("q:1")])], leer())
+    assert len(s) == 1

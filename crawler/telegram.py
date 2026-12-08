@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -63,3 +64,21 @@ def senden(text: str, token: str, chat_id: str, jetzt: datetime | None = None) -
     )
     if not antwort.ok or not antwort.json().get("ok"):
         raise RuntimeError(f"Telegram antwortet mit HTTP {antwort.status_code}")
+
+
+class _Platzhalter(dict):
+    def __missing__(self, schluessel: str) -> str:
+        return "{" + schluessel + "}"
+
+
+def anfrage_text(vorlage: str, a) -> str:
+    """Füllt die persönliche Anfrage-Vorlage (GitHub-Secret ANFRAGE_VORLAGE) für ein Angebot aus.
+    Platzhalter: {wohnung}, {zimmer}, {adresse}, {titel}. Unbekannte bleiben stehen."""
+    zimmer = "" if a.zimmer is None else f"{a.zimmer:g}".replace(".", ",")
+    strasse = a.adresse.split(",")[0].strip() if a.adresse else ""
+    wohnung = f"{zimmer}-Zimmer-Wohnung" if zimmer else "Wohnung"
+    if strasse and not strasse[:1].isdigit():  # nicht nur "23558 Lübeck"
+        wohnung += f" ({strasse})"
+    werte = _Platzhalter(wohnung=wohnung, zimmer=zimmer, adresse=a.adresse, titel=a.titel)
+    # Nur {wort} ersetzen, damit einzelne Klammern (z. B. in Smileys) nichts kaputt machen.
+    return re.sub(r"\{(\w+)\}", lambda m: werte[m.group(1)], vorlage)

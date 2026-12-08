@@ -37,8 +37,15 @@ Im Repo auf GitHub: **Settings → Secrets and variables → Actions → New rep
 
 Der Crawler liest nur Mails der Portale aus den letzten 3 Tagen und verändert nichts im Postfach.
 
+### Optional: fertiger Anfragetext
+Wenn das Secret `ANFRAGE_VORLAGE` gesetzt ist, kommt nach jeder neuen Wohnung eine zweite Nachricht mit deinem ausgefüllten Anfragetext zum Kopieren. Platzhalter im Text:
+- `{wohnung}` → z. B. „3-Zimmer-Wohnung (Moislinger Allee 12)“
+- `{zimmer}`, `{adresse}`, `{titel}`
+
+Persönliche Angaben (Namen, Telefon) gehören nur in das Secret, nie ins Repo.
+
 ### 5. Starten
-Im Repo auf **Actions → „Wohnungen prüfen“ → Run workflow** klicken. Nach etwa einer Minute kommen die aktuell passenden Wohnungen aufs Handy. Danach läuft alles automatisch alle 30 Minuten.
+Im Repo auf **Actions → „Wohnungen prüfen“ → Run workflow** klicken. Nach etwa einer Minute kommen die aktuell passenden Wohnungen aufs Handy. Danach läuft alles automatisch alle 15 Minuten.
 
 ## Gut zu wissen
 - GitHub startet die Läufe manchmal ein paar Minuten später als geplant.

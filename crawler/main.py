@@ -11,7 +11,7 @@ import requests
 from crawler.filter import endfilter, hinweise, vorfilter
 from crawler.quellen import alle_quellen
 from crawler.state import Zustand, ZustandKaputt, laden, speichern
-from crawler.telegram import nachricht_formatieren, senden
+from crawler.telegram import anfrage_text, nachricht_formatieren, senden
 from crawler.wochenbericht import bericht, faellig
 
 STATE_PFAD = Path("data/state.json")
@@ -54,9 +54,11 @@ def _quelle_pruefen(quelle, zustand: Zustand, sende, session) -> list:
 
 
 def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause: float = 1.0,
-         sichern: Callable[[Zustand], None] = lambda z: None, stumm: bool = False) -> Zustand:
+         sichern: Callable[[Zustand], None] = lambda z: None, stumm: bool = False,
+         vorlage: str = "") -> Zustand:
     """sichern() läuft nach jeder gesendeten Nachricht, damit ein abgebrochener Lauf nichts doppelt schickt.
-    stumm=True merkt sich alle aktuellen Angebote, ohne etwas zu schicken (Neustart nach kaputtem Zustand)."""
+    stumm=True merkt sich alle aktuellen Angebote, ohne etwas zu schicken (Neustart nach kaputtem Zustand).
+    vorlage: persönliche Anfrage; ausgefüllt als zweite Nachricht zum Kopieren."""
     for quelle in quellen:
         try:
             angebote = _quelle_pruefen(quelle, zustand, sende, session)
@@ -95,6 +97,11 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
                 if k:
                     zustand.adressen[k] = angebot.id
             sichern(zustand)
+            if vorlage and not doppelt:
+                try:
+                    sende(anfrage_text(vorlage, angebot))
+                except Exception as fehler:  # Angebot ist schon gemeldet, die Vorlage ist nur Komfort
+                    print(f"Anfrage für {angebot.id} nicht gesendet: {fehler}", file=sys.stderr)
     return zustand
 
 
@@ -122,6 +129,7 @@ def main() -> int:
     quellen = alle_quellen()
     with requests.Session() as session:
         zustand = lauf(quellen, zustand, sende, session, stumm=stumm,
+                       vorlage=os.environ.get("ANFRAGE_VORLAGE", "").strip(),
                        sichern=lambda z: speichern(z, STATE_PFAD, date.today()))
     jetzt = datetime.now(timezone.utc)
     if faellig(jetzt, zustand.letzte_wochenmeldung):

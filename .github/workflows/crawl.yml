@@ -33,6 +33,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
           GMAIL_APP_PASSWORT: ${{ secrets.GMAIL_APP_PASSWORT }}
+          ANFRAGE_VORLAGE: ${{ secrets.ANFRAGE_VORLAGE }}
 
       - name: Zustand speichern
         if: always()

@@ -70,3 +70,29 @@ def test_senden_still_in_der_nacht(monkeypatch):
     assert gesendet["disable_notification"] is True
     t.senden("x", "tok", "1", jetzt=datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc))
     assert gesendet["disable_notification"] is False
+
+
+from crawler.models import Angebot
+from crawler.telegram import anfrage_text
+
+
+def _a(**kw):
+    basis = dict(quelle="Q", id="q:1", titel="Schöne Wohnung", url="u", zimmer=3.0,
+                 adresse="Moislinger Allee 12, 23558 Lübeck")
+    basis.update(kw)
+    return Angebot(**basis)
+
+
+def test_anfrage_platzhalter():
+    t = anfrage_text("Interesse an Ihrer {wohnung}. Zimmer: {zimmer}, Ort: {adresse}", _a())
+    assert t == ("Interesse an Ihrer 3-Zimmer-Wohnung (Moislinger Allee 12). "
+                 "Zimmer: 3, Ort: Moislinger Allee 12, 23558 Lübeck")
+
+
+def test_anfrage_fehlende_werte():
+    assert anfrage_text("Ihre {wohnung}", _a(zimmer=None, adresse="")) == "Ihre Wohnung"
+    assert anfrage_text("{zimmer}", _a(zimmer=2.5)) == "2,5"
+
+
+def test_anfrage_unbekannte_klammern_bleiben_stehen():
+    assert anfrage_text("Hallo {name} :-{ {wohnung}", _a(zimmer=None, adresse="")) == "Hallo {name} :-{ Wohnung"
