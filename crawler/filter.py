@@ -4,6 +4,7 @@ from crawler.models import Angebot
 
 MAX_BRUTTOKALT = 1212
 MIN_ZIMMER = 3
+MIN_FLAECHE = 70  # m²
 AUSSCHLUSS_WOERTER = ("stellplatz", "garage", "parkplatz", "tiefgarage",
                       "gewerbe", "büro", "buro", "laden", "praxis")
 WBS_WOERTER = ("wbs", "wohnberechtigungsschein")
@@ -33,6 +34,8 @@ def vorfilter(a: Angebot) -> bool:
     if a.plz is not None and not a.plz.startswith("235"):
         return False
     if a.zimmer is not None and a.zimmer < MIN_ZIMMER:
+        return False
+    if a.flaeche is not None and a.flaeche < MIN_FLAECHE:
         return False
     if a.wbs is True:
         return False
@@ -67,6 +70,8 @@ def hinweise(a: Angebot) -> list[str]:
         liste.append("Miete unbekannt")
     if a.zimmer is None:
         liste.append("Zimmerzahl unbekannt")
+    if a.flaeche is None:
+        liste.append("Fläche unbekannt")
     if a.plz is None:
         liste.append("Ort unbekannt")
     return liste

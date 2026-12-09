@@ -60,7 +60,7 @@ def test_ort_unbekannt():
     assert endfilter(a) and "Ort unbekannt" in hinweise(a)
 
 def test_vollstaendig_keine_hinweise():
-    assert hinweise(w()) == []
+    assert hinweise(w(flaeche=75)) == []
 
 def test_einladend_ist_kein_laden():
     assert vorfilter(w(titel="Einladende 3-Zimmer-Wohnung"))
@@ -76,3 +76,17 @@ def test_wbs_verneint_bleibt():
 def test_wbs_ja_fliegt():
     assert not endfilter(w(text="Wohnberechtigungsschein: ja"))
     assert not endfilter(w(text="WBS erforderlich"))
+
+
+def test_mindestflaeche_70():
+    from crawler.filter import endfilter, hinweise, vorfilter
+    from crawler.models import Angebot
+    def a(**kw):
+        basis = dict(quelle="Q", id="q:1", titel="3-Zimmer-Wohnung", url="u", plz="23558",
+                     zimmer=3, kaltmiete=800, nebenkosten=200)
+        basis.update(kw)
+        return Angebot(**basis)
+    assert not vorfilter(a(flaeche=69.5)) and not endfilter(a(flaeche=69.5))
+    assert endfilter(a(flaeche=70)) and endfilter(a(flaeche=None))
+    assert "Fläche unbekannt" in hinweise(a(flaeche=None))
+    assert "Fläche unbekannt" not in hinweise(a(flaeche=75))
