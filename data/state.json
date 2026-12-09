@@ -149,7 +149,10 @@
   "zuletzt_aktiv": "2026-12-09",
   "treffer_woche": 39,
   "letzte_wochenmeldung": "",
-  "adressen": {},
+  "adressen": {
+    "friedrichstr31|74": "lbv:3-zimmer-wohnung-im-2-og-3",
+    "marlistr106|72": "bh:155"
+  },
   "pausiert": false,
   "telegram_offset": 126838435
 }
