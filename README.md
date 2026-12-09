@@ -2,7 +2,7 @@
 
 Prüft alle 15 Minuten die Wohnungsangebote von **TRAVE**, **NEUE LÜBECKER**, **Lübecker Bauverein**, **VBL**, **Wentzel Dr.**, **Bergerhoff Immobilien** und **Semmelhaack** – und auf Wunsch die Suchauftrags-Mails der großen Portale – und schickt jede neue passende Wohnung als Telegram-Nachricht aufs Handy.
 
-**Gesucht wird:** Lübeck (PLZ 235xx, ohne Travemünde) · mindestens 3 Zimmer · ab 70 m² · höchstens 1.212 € bruttokalt (Kaltmiete + kalte Nebenkosten) · ohne WBS · ohne Vonovia · ohne ausdrückliches Tierverbot. Markiert werden: 🐾 Haustiere erlaubt, 🚗 Stellplatz möglich.
+**Gesucht wird:** Lübeck (PLZ 235xx, ohne Travemünde) · mindestens 3 Zimmer · ab 70 m² · höchstens 1.212 € bruttokalt (Kaltmiete + kalte Nebenkosten) · ohne WBS · ohne Vonovia · ohne ausdrückliches Tierverbot. Markiert werden: 🐾 Haustiere erlaubt, 🚗 Stellplatz möglich, 🌿 Balkon/Terrasse/Garten. Dazu, wenn in der Anzeige angegeben: 📍 Stadtteil, Etage und Aufzug, frei ab, Kaution.
 Fehlen in einer Anzeige Angaben (z. B. Nebenkosten), kommt sie trotzdem – mit einem ⚠️-Hinweis.
 
 ImmoScout24, Immowelt, Kleinanzeigen und WG-Gesucht werden **nicht** ausgelesen. Stattdessen schicken sie ihre Suchauftrags-Mails an ein eigenes Gmail-Postfach, das der Crawler liest (Schritt 5 und [PORTALE.md](PORTALE.md)).

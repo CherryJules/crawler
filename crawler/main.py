@@ -9,6 +9,7 @@ from typing import Callable
 import requests
 
 from crawler.filter import endfilter, extras, hinweise, vorfilter
+from crawler.infos import infos
 from crawler.quellen import alle_quellen
 from crawler.state import Zustand, ZustandKaputt, laden, speichern
 from crawler.befehle import abschluss, pfoertner_befehl, verarbeiten
@@ -89,7 +90,7 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
             k = schluessel(angebot)
             doppelt = k is not None and zustand.adressen.get(k, angebot.id) != angebot.id
             text = (f"↪️ Dieselbe Wohnung ({angebot.adresse}) gibt es auch bei {angebot.quelle}:\n{angebot.url}"
-                    if doppelt else nachricht_formatieren(angebot, hinweise(angebot), extras(angebot)))
+                    if doppelt else nachricht_formatieren(angebot, hinweise(angebot), extras(angebot), infos(angebot)))
             try:
                 sende(text)
             except Exception as fehler:

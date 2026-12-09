@@ -50,7 +50,24 @@ def extras(a: Angebot) -> list[str]:
         liste.append("🐾 Haustiere erlaubt")
     if _STELLPLATZ.search(text) and not re.search(r"\bkein(en)? stellplatz", text):
         liste.append("🚗 Stellplatz möglich")
+    draussen = _draussen(text)
+    if draussen:
+        liste.append("🌿 " + ", ".join(draussen))
     return liste
+
+
+def _draussen(text: str) -> list[str]:
+    """Balkon, Terrasse, Loggia, Garten – gut für Freigänger. text ist schon kleingeschrieben."""
+    if re.search(r"balkon\s*/\s*terrasse\s*:\s*ja", text):
+        return ["Balkon/Terrasse"]
+    if re.search(r"balkon\s*/\s*terrasse\s*:\s*nein", text):
+        return []
+    funde = []
+    for wort, muster in (("Balkon", r"balkon"), ("Loggia", r"loggia"), ("Terrasse", r"terrasse"),
+                         ("Garten", r"\bgarten\b|gartenanteil|gartennutzung|mietergarten|\bmit garten")):
+        if re.search(muster, text) and not re.search(rf"\b(kein(en)?|ohne)\s+{wort.lower()}", text):
+            funde.append(wort)
+    return funde
 
 
 def vorfilter(a: Angebot) -> bool:

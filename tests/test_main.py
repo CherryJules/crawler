@@ -222,3 +222,10 @@ def test_alle_kein_doppelt_hinweis_fuer_sich_selbst():
 def test_gesendet_jetzt_zaehlt_normalen_lauf():
     z, s = starte([FakeQuelle("Q", [angebot("q:1"), angebot("q:2")])], leer())
     assert z.gesendet_jetzt == 2
+
+
+def test_nachricht_enthaelt_zusatzinfos():
+    a = angebot(flaeche=75, text="Etage: 2, kein Aufzug. Kaution: 2400,00 €. Balkon.")
+    _, s = starte([FakeQuelle("Q", [a])], leer())
+    assert "📍 ca. St. Lorenz Süd/Buntekuh · 2. OG, kein Aufzug · Kaution 2.400 €" in s[0]
+    assert "🌿 Balkon" in s[0]
