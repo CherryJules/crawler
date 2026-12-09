@@ -178,3 +178,9 @@ def test_kleinanzeigen_alltagsmails_ignoriert(betreff):
 def test_kleinanzeigen_suchauftrag_ohne_lesbare_links_meldet_trotzdem():
     a = aus_mail(mail("Kleinanzeigen <noreply@kleinanzeigen.de>", "Neu: 2 Treffer für Wohnung Lübeck", "<p>…</p>"))
     assert len(a) == 1 and a[0].id.startswith("mail:")
+
+
+def test_travemuende_bekommt_eigene_plz():
+    html = '<div><a href="https://push.search.is24.de/email/expose/100000009">A</a><p>800 € 3 Zi. Travemünde</p></div>'
+    (a,) = aus_mail(mail("ImmoScout24 <myscout@immobilienscout24.de>", "1 Angebot", html))
+    assert a.plz == "23570"

@@ -95,13 +95,15 @@ def _preise(text: str, unbeschriftet_kalt: bool = False) -> tuple[float | None, 
 
 
 def _plz(text: str) -> str | None:
-    """Lübecker Postleitzahl, oder "235xx", wenn nur "Lübeck"/"Travemünde" dasteht.
-    None heißt: kein Hinweis auf Lübeck. Portal-Mails nennen immer den Ort, so ein
-    Angebot liegt also woanders (z. B. wenn im Suchauftrag der Ort fehlt)."""
+    """Lübecker Postleitzahl, "23570" für Travemünde (wird aussortiert), oder "235xx",
+    wenn nur "Lübeck" dasteht. None heißt: kein Hinweis auf Lübeck. Portal-Mails nennen
+    immer den Ort, so ein Angebot liegt also woanders (z. B. wenn im Suchauftrag der Ort fehlt)."""
     treffer = re.search(r"\b(235\d\d)\b", text)
     if treffer:
         return treffer.group(1)
-    if re.search(r"lübeck|luebeck|travemünde|travemuende", text, re.I):
+    if re.search(r"travemünde|travemuende", text, re.I):
+        return "23570"
+    if re.search(r"lübeck|luebeck", text, re.I):
         return "235xx"
     return None
 

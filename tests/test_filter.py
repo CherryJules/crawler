@@ -90,3 +90,18 @@ def test_mindestflaeche_70():
     assert endfilter(a(flaeche=70)) and endfilter(a(flaeche=None))
     assert "Fläche unbekannt" in hinweise(a(flaeche=None))
     assert "Fläche unbekannt" not in hinweise(a(flaeche=75))
+
+
+def test_travemuende_raus():
+    from crawler.filter import vorfilter
+    from crawler.models import Angebot
+    def a(**kw):
+        basis = dict(quelle="Q", id="q:1", titel="3-Zimmer-Wohnung", url="u", plz="23558",
+                     zimmer=3, flaeche=75, kaltmiete=800, nebenkosten=200)
+        basis.update(kw)
+        return Angebot(**basis)
+    assert not vorfilter(a(plz="23570"))
+    assert not vorfilter(a(adresse="Vorderreihe 5, Lübeck-Travemünde", plz=None))
+    assert not vorfilter(a(titel="Wohnung mit Meerblick in Travemuende"))
+    # Menütext der Vermieter-Seite (z. B. Ortsfilter) darf nichts aussortieren
+    assert vorfilter(a(text="Ort: Lübeck-St. Jürgen (1) Lübeck-Travemünde (2)"))

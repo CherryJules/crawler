@@ -59,6 +59,9 @@ def vorfilter(a: Angebot) -> bool:
     alles = f"{titel} {a.text.lower()}"
     if a.plz is not None and not a.plz.startswith("235"):
         return False
+    # Travemünde ist nicht stadtnah. Nur Adresse/Titel prüfen: der Seitentext enthält oft Ortsfilter.
+    if a.plz == "23570" or re.search(r"travem(ü|ue)nde", f"{a.adresse} {titel}".lower()):
+        return False
     if a.zimmer is not None and a.zimmer < MIN_ZIMMER:
         return False
     if a.flaeche is not None and a.flaeche < MIN_FLAECHE:
