@@ -1,5 +1,5 @@
 """Sonntagabends ein kurzes Lebenszeichen, damit Stille nicht nach Ausfall aussieht."""
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from crawler.state import Zustand
 
@@ -26,10 +26,10 @@ def _anfragen(markierungen: dict[str, dict], jetzt: datetime) -> list[str]:
 
 def bericht(z: Zustand, quellen_namen: list[str], markierungen: dict[str, dict] | None = None,
             jetzt: datetime | None = None) -> str:
-    n = z.treffer_woche
+    n = z.treffer_seit(jetzt or datetime.now(timezone.utc))
     wohnungen = "neue passende Wohnung" if n == 1 else "neue passende Wohnungen"
     status = ", ".join(f"{name} {'⚠️' if z.fehler.get(name, 0) >= WARN_AB else '✅'}" for name in quellen_namen)
-    text = f"💚 Wochenbericht: Der Crawler läuft.\nDiese Woche: {n} {wohnungen}.\nVermieter: {status}"
+    text = f"💚 Wochenbericht: Der Crawler läuft.\nLetzte 7 Tage: {n} {wohnungen}.\nVermieter: {status}"
     anfragen = _anfragen(markierungen, jetzt) if markierungen and jetzt else []
     if anfragen:
         text += "\n\nAngefragt und Besichtigungen:\n" + "\n".join(anfragen)

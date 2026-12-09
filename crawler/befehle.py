@@ -1,6 +1,8 @@
 """Steuerbefehle per Telegram: /aktualisieren, /alle, /pause, /weiter, /status.
 Sie kommen sofort über den Cloudflare-Pförtner (worker/) als Workflow-Eingabe,
 oder ohne Pförtner beim nächsten Lauf über getUpdates."""
+from datetime import datetime, timezone
+
 from crawler.state import Zustand
 from crawler.wochenbericht import WARN_AB
 
@@ -14,9 +16,9 @@ HILFE = ("Ich verstehe diese Befehle:\n"
 
 def _status(z: Zustand, quellen_namen: list[str]) -> str:
     zustand = "⏸️ pausiert (mit /weiter wieder einschalten)" if z.pausiert else "▶️ aktiv"
-    n = z.treffer_woche
+    n = z.treffer_seit(datetime.now(timezone.utc))
     quellen = ", ".join(f"{name} {'⚠️' if z.fehler.get(name, 0) >= WARN_AB else '✅'}" for name in quellen_namen)
-    return f"Crawler: {zustand}\nDiese Woche: {n} neue passende Wohnung{'' if n == 1 else 'en'}.\nQuellen: {quellen}"
+    return f"Crawler: {zustand}\nLetzte 7 Tage: {n} neue passende Wohnung{'' if n == 1 else 'en'}.\nQuellen: {quellen}"
 
 
 def verarbeiten(z: Zustand, updates: list[dict], chat_id: str, quellen_namen: list[str]) -> list[str]:

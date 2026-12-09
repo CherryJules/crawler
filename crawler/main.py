@@ -105,7 +105,7 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
             if not doppelt:
                 zustand.gesendet_jetzt += 1
                 if not bekannt:
-                    zustand.treffer_woche += 1
+                    zustand.treffer_zeiten.append(datetime.now(timezone.utc).isoformat(timespec="seconds"))
                 if k:
                     zustand.adressen[k] = angebot.id
             sichern(zustand)
@@ -169,7 +169,6 @@ def main() -> int:
     if faellig(jetzt, zustand.letzte_wochenmeldung):
         try:
             sende(bericht(zustand, namen, markiert, jetzt))
-            zustand.treffer_woche = 0
             zustand.letzte_wochenmeldung = jetzt.date().isoformat()
         except Exception as fehler:
             print(f"Wochenbericht nicht gesendet: {fehler}", file=sys.stderr)

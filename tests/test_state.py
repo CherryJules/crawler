@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 
@@ -39,17 +39,18 @@ def test_zuletzt_aktiv_taeglich(tmp_path):
 
 def test_neue_felder_rundreise(tmp_path):
     p = tmp_path / "state.json"
-    z = Zustand({"a"}, {}, set(), "", False, treffer_woche=2, letzte_wochenmeldung="2026-12-06")
+    z = Zustand({"a"}, {}, set(), "", False, letzte_wochenmeldung="2026-12-06",
+                treffer_zeiten=["2026-12-07T10:00:00+00:00", "2026-12-08T09:00:00+00:00"])
     speichern(z, p, date(2026, 12, 8))
     neu = laden(p)
-    assert neu.treffer_woche == 2 and neu.letzte_wochenmeldung == "2026-12-06"
+    assert neu.treffer_zeiten == z.treffer_zeiten and neu.letzte_wochenmeldung == "2026-12-06"
 
 
 def test_alte_datei_ohne_neue_felder(tmp_path):
     p = tmp_path / "state.json"
     p.write_text('{"gesehen": ["a"], "fehler": {}, "gewarnt": [], "zuletzt_aktiv": "2026-12-08"}', encoding="utf-8")
     neu = laden(p)
-    assert neu.treffer_woche == 0 and neu.letzte_wochenmeldung == ""
+    assert neu.treffer_zeiten == [] and neu.letzte_wochenmeldung == ""
 
 
 def test_adressen_rundreise(tmp_path):
@@ -65,3 +66,22 @@ def test_pause_rundreise(tmp_path):
     speichern(z, p, date(2026, 12, 9))
     neu = laden(p)
     assert neu.pausiert and neu.telegram_offset == 42
+
+
+def test_alter_wochenzaehler_wird_verworfen(tmp_path):
+    p = tmp_path / "state.json"
+    p.write_text('{"gesehen": [], "treffer_woche": 68}', encoding="utf-8")
+    assert laden(p).treffer_seit(datetime(2026, 12, 9, tzinfo=timezone.utc)) == 0
+
+
+def test_treffer_der_letzten_7_tage():
+    z = Zustand(set(), {}, set(), "", False, treffer_zeiten=[
+        "2026-12-01T10:00:00+00:00", "2026-12-02T12:00:00+00:00", "2026-12-08T09:00:00+00:00"])
+    assert z.treffer_seit(datetime(2026, 12, 9, 11, 0, tzinfo=timezone.utc)) == 2
+
+
+def test_alte_zeiten_werden_beim_speichern_entfernt(tmp_path):
+    p = tmp_path / "state.json"
+    z = Zustand(set(), {}, set(), "", False, treffer_zeiten=["2026-11-01T10:00:00+00:00", "2026-12-08T09:00:00+00:00"])
+    speichern(z, p, date(2026, 12, 9))
+    assert laden(p).treffer_zeiten == ["2026-12-08T09:00:00+00:00"]

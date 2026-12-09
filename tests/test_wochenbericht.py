@@ -1,3 +1,5 @@
+from datetime import datetime as _dt, timezone as _tz
+_JETZT = _dt.now(_tz.utc).isoformat(timespec="seconds")
 from datetime import datetime, timezone
 
 from crawler.state import Zustand
@@ -20,13 +22,13 @@ def test_faellig_holt_verpassten_sonntag_nicht_nach():
 
 
 def test_bericht_alles_gut():
-    z = Zustand(set(), {"TRAVE": 0}, set(), "", False, treffer_woche=0)
+    z = Zustand(set(), {"TRAVE": 0}, set(), "", False, treffer_zeiten=[_JETZT] * 0)
     t = bericht(z, ["TRAVE", "VBL"])
     assert "läuft" in t and "0 neue passende Wohnungen" in t and "TRAVE ✅" in t and "VBL ✅" in t
 
 
 def test_bericht_mit_treffer_und_fehler():
-    z = Zustand(set(), {"VBL": 3}, {"VBL"}, "", False, treffer_woche=1)
+    z = Zustand(set(), {"VBL": 3}, {"VBL"}, "", False, treffer_zeiten=[_JETZT] * 1)
     t = bericht(z, ["TRAVE", "VBL"])
     assert "1 neue passende Wohnung" in t and "Wohnungen" not in t.split("\n")[1]
     assert "VBL ⚠️" in t
@@ -38,7 +40,7 @@ def test_einzelner_fehler_noch_kein_warnzeichen():
 
 
 def test_bericht_listet_anfragen_der_woche():
-    z = Zustand(set(), {}, set(), "", False, treffer_woche=2)
+    z = Zustand(set(), {}, set(), "", False, treffer_zeiten=[_JETZT] * 2)
     m = {"a:1": {"aktion": "angefragt", "titel": "3 Zimmer Moisling", "url": "https://a", "wer": "Julia",
                  "zeit": "2026-12-10T10:00:00Z"},
          "b:1": {"aktion": "besichtigung", "titel": "Altbau St. Jürgen", "url": "https://b", "wer": "Sophie",
@@ -54,5 +56,5 @@ def test_bericht_listet_anfragen_der_woche():
 
 
 def test_bericht_ohne_anfragen_unveraendert():
-    z = Zustand(set(), {}, set(), "", False, treffer_woche=0)
+    z = Zustand(set(), {}, set(), "", False, treffer_zeiten=[_JETZT] * 0)
     assert bericht(z, ["TRAVE"], {}, utc(2026, 12, 13, 17, 5)) == bericht(z, ["TRAVE"])

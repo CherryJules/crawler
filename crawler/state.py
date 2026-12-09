@@ -1,6 +1,6 @@
 import json
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -15,7 +15,7 @@ class Zustand:
     gewarnt: set[str]
     zuletzt_aktiv: str
     erster_lauf: bool
-    treffer_woche: int = 0
+    treffer_zeiten: list[str] = field(default_factory=list)  # Sendezeit (UTC, ISO) jeder neuen passenden Wohnung
     letzte_wochenmeldung: str = ""
     adressen: dict[str, str] = field(default_factory=dict)  # Adresse+Fläche -> erste ID
     pausiert: bool = False        # per Telegram /pause
@@ -23,6 +23,11 @@ class Zustand:
     # Nur für den laufenden Durchgang, wird nicht gespeichert:
     alle_schicken: bool = False   # per /alle: alle passenden Wohnungen nochmal schicken
     gesendet_jetzt: int = 0       # in diesem Lauf verschickte Wohnungen
+
+    def treffer_seit(self, jetzt: datetime, tage: int = 7) -> int:
+        """Neue passende Wohnungen der letzten `tage` Tage (für /status und Wochenbericht)."""
+        grenze = jetzt - timedelta(days=tage)
+        return sum(datetime.fromisoformat(t) >= grenze for t in self.treffer_zeiten)
 
 
 def laden(pfad: Path) -> Zustand:
@@ -36,7 +41,7 @@ def laden(pfad: Path) -> Zustand:
             gewarnt=set(daten.get("gewarnt", [])),
             zuletzt_aktiv=daten.get("zuletzt_aktiv", ""),
             erster_lauf=False,
-            treffer_woche=int(daten.get("treffer_woche", 0)),
+            treffer_zeiten=[str(t) for t in daten.get("treffer_zeiten", [])],  # alter Zähler "treffer_woche" verworfen
             letzte_wochenmeldung=daten.get("letzte_wochenmeldung", ""),
             adressen=dict(daten.get("adressen", {})),
             pausiert=bool(daten.get("pausiert", False)),
@@ -55,7 +60,8 @@ def speichern(z: Zustand, pfad: Path, heute: date) -> None:
         "fehler": {k: v for k, v in sorted(z.fehler.items()) if v},
         "gewarnt": sorted(z.gewarnt),
         "zuletzt_aktiv": heute.isoformat(),
-        "treffer_woche": z.treffer_woche,
+        "treffer_zeiten": [t for t in z.treffer_zeiten  # älteres braucht niemand mehr
+                           if datetime.fromisoformat(t).date() >= heute - timedelta(days=8)],
         "letzte_wochenmeldung": z.letzte_wochenmeldung,
         "adressen": dict(sorted(z.adressen.items())),
         "pausiert": z.pausiert,

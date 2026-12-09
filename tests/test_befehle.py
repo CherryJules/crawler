@@ -1,9 +1,11 @@
+from datetime import datetime as _dt, timezone as _tz
+_JETZT = _dt.now(_tz.utc).isoformat(timespec="seconds")
 from crawler.befehle import verarbeiten
 from crawler.state import Zustand
 
 
 def z():
-    return Zustand(set(), {}, set(), "", False, treffer_woche=4)
+    return Zustand(set(), {}, set(), "", False, treffer_zeiten=[_JETZT] * 4)
 
 
 def upd(uid, text, chat=111):

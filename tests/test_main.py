@@ -108,13 +108,13 @@ def test_zustand_wird_nach_jedem_senden_gesichert():
 
 def test_treffer_werden_gezaehlt():
     z, _ = starte([FakeQuelle("Q", [angebot("q:1"), angebot("q:2", zimmer=2)])], leer())
-    assert z.treffer_woche == 1
+    assert len(z.treffer_zeiten) == 1
 
 
 def test_stumm_merkt_alles_ohne_senden():
     z = lauf([FakeQuelle("Q", [angebot("q:1")])], leer(), lambda t: (_ for _ in ()).throw(AssertionError(t)),
              session=None, pause=0, stumm=True)
-    assert "q:1" in z.gesehen and z.treffer_woche == 0
+    assert "q:1" in z.gesehen and len(z.treffer_zeiten) == 0
 
 
 def test_main_kaputter_zustand_neustart_still(tmp_path, monkeypatch):
@@ -187,14 +187,14 @@ def test_doppelte_wohnung_nur_kurzer_hinweis():
     b = angebot("r:9", quelle="R", url="https://r.de/9", adresse="Moislinger Allee 12, 23558 Lübeck", flaeche=72)
     z, s = starte([FakeQuelle("Q", [a]), FakeQuelle("R", [b])], leer())
     assert len(s) == 2 and "Dieselbe Wohnung" in s[1] and "https://r.de/9" in s[1]
-    assert z.treffer_woche == 1 and {"q:1", "r:9"} <= z.gesehen
+    assert len(z.treffer_zeiten) == 1 and {"q:1", "r:9"} <= z.gesehen
 
 
 def test_anfrage_als_zweite_nachricht():
     gesendet = []
     z = lauf([FakeQuelle("Q", [angebot("q:1")]), FakeQuelle("R", [angebot("r:1", adresse="")])],
              leer(), gesendet.append, None, pause=0, vorlage="Anfrage für {wohnung}")
-    assert len(gesendet) == 4 and gesendet[1] == "Anfrage für 3-Zimmer-Wohnung" and z.treffer_woche == 2
+    assert len(gesendet) == 4 and gesendet[1] == "Anfrage für 3-Zimmer-Wohnung" and len(z.treffer_zeiten) == 2
 
 
 def test_ohne_vorlage_keine_anfrage():
@@ -208,7 +208,7 @@ def test_alle_schickt_bekannte_passende_nochmal():
     gesendet = []
     z = lauf([q], z, gesendet.append, None, pause=0, alle=True, vorlage="Anfrage {wohnung}")
     assert len(gesendet) == 1 and "Anfrage" not in gesendet[0]   # q:2 passt nicht, keine Vorlage
-    assert z.gesendet_jetzt == 1 and z.treffer_woche == 1           # Wochenzähler nicht doppelt
+    assert z.gesendet_jetzt == 1 and len(z.treffer_zeiten) == 1           # Wochenzähler nicht doppelt
 
 
 def test_alle_kein_doppelt_hinweis_fuer_sich_selbst():
