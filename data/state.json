@@ -73,6 +73,7 @@
     "is24:173419174",
     "is24:173419555",
     "is24:173425854",
+    "is24:173443133",
     "is24:62048334",
     "lbv:2-zimmer-wohnung-im-2-og",
     "lbv:3-zimmer-wohnung-im-2-og",
@@ -185,7 +186,9 @@
   "fehler": {},
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-09",
-  "treffer_zeiten": [],
+  "treffer_zeiten": [
+    "2026-12-09T21:01:16+00:00"
+  ],
   "letzte_wochenmeldung": "",
   "adressen": {
     "friedrichstr31|74": "lbv:3-zimmer-wohnung-im-2-og-3",
