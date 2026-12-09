@@ -102,7 +102,7 @@ def test_knoepfe():
     from crawler.telegram import knoepfe
     k = knoepfe("is24:123")
     zeile = k["inline_keyboard"][0]
-    assert [b["text"] for b in zeile] == ["✅ Angefragt", "📅 Besichtigung", "👎 Passt nicht"]
+    assert [b["text"] for b in zeile] == ["✅ Angefragt", "📅 Termin", "👎 Nein"]
     assert [b["callback_data"] for b in zeile] == ["a|is24:123", "b|is24:123", "n|is24:123"]
 
 

@@ -146,7 +146,7 @@ test("Angefragt: speichert bei GitHub, Statuszeile oben, andere Knöpfe bleiben"
   const edit = a.find((x) => x.url.includes("editMessageText"));
   assert.equal(edit.body.message_id, 55);
   assert.equal(edit.body.text, "✅ Angefragt – Sophie\n" + ANZEIGE);
-  assert.deepEqual(knopfTexte(edit), ["📅 Besichtigung", "👎 Passt nicht", "↩️ Rückgängig"]);
+  assert.deepEqual(knopfTexte(edit), ["📅 Termin", "👎 Nein", "↩️ Zurück"]);
   assert.ok(a.some((x) => x.url.includes("answerCallbackQuery")));
 });
 
@@ -157,7 +157,7 @@ test("Passt nicht klappt die Nachricht ein, Rückgängig stellt sie wieder her",
   assert.equal(edit.body.parse_mode, "HTML");
   assert.equal(edit.body.text, "👎 Passt nicht – Sophie\n<blockquote expandable>" +
     ANZEIGE.replace("<mit>", "&lt;mit&gt;") + "</blockquote>");
-  assert.deepEqual(knopfTexte(edit), ["↩️ Rückgängig"]);
+  assert.deepEqual(knopfTexte(edit), ["↩️ Zurück"]);
 
   a = mitFetch({ "api.github.com": 204 });
   await pfoertner.fetch(klick("z|trave:642", { text: "👎 Passt nicht – Sophie\n" + ANZEIGE }), env, ctx);
@@ -165,7 +165,7 @@ test("Passt nicht klappt die Nachricht ein, Rückgängig stellt sie wieder her",
   edit = a.find((x) => x.url.includes("editMessageText"));
   assert.equal(edit.body.text, ANZEIGE);
   assert.equal(edit.body.parse_mode, undefined);
-  assert.deepEqual(knopfTexte(edit), ["✅ Angefragt", "📅 Besichtigung", "👎 Passt nicht"]);
+  assert.deepEqual(knopfTexte(edit), ["✅ Angefragt", "📅 Termin", "👎 Nein"]);
 });
 
 test("Klick aus fremdem Chat wird ignoriert", async () => {

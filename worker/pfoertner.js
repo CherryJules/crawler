@@ -54,9 +54,9 @@ async function crawlerStarten(env, befehl) {
 const MARKIEREN = "markieren.yml";
 const AKTIONEN = {
   a: { name: "angefragt", knopf: "✅ Angefragt", status: "✅ Angefragt" },
-  b: { name: "besichtigung", knopf: "📅 Besichtigung", status: "📅 Besichtigung" },
-  n: { name: "passt_nicht", knopf: "👎 Passt nicht", status: "👎 Passt nicht" },
-  z: { name: "zurueck", knopf: "↩️ Rückgängig" },
+  b: { name: "besichtigung", knopf: "📅 Termin", status: "📅 Besichtigung" },
+  n: { name: "passt_nicht", knopf: "👎 Nein", status: "👎 Passt nicht" },
+  z: { name: "zurueck", knopf: "↩️ Zurück" },
 };
 const STATUSZEILE = /^(✅ Angefragt|📅 Besichtigung|👎 Passt nicht) – .*\n/;
 

@@ -64,8 +64,8 @@ def knoepfe(angebot_id: str) -> dict | None:
     if len(f"n|{angebot_id}".encode()) > 64:
         return None
     return {"inline_keyboard": [[{"text": "✅ Angefragt", "callback_data": f"a|{angebot_id}"},
-                                 {"text": "📅 Besichtigung", "callback_data": f"b|{angebot_id}"},
-                                 {"text": "👎 Passt nicht", "callback_data": f"n|{angebot_id}"}]]}
+                                 {"text": "📅 Termin", "callback_data": f"b|{angebot_id}"},
+                                 {"text": "👎 Nein", "callback_data": f"n|{angebot_id}"}]]}
 
 
 def senden(text: str, token: str, chat_id: str, jetzt: datetime | None = None,

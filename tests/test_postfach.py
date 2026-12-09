@@ -184,3 +184,27 @@ def test_travemuende_bekommt_eigene_plz():
     html = '<div><a href="https://push.search.is24.de/email/expose/100000009">A</a><p>800 € 3 Zi. Travemünde</p></div>'
     (a,) = aus_mail(mail("ImmoScout24 <myscout@immobilienscout24.de>", "1 Angebot", html))
     assert a.plz == "23570"
+
+
+@pytest.mark.parametrize("betreff", ["Entspricht deine gespeicherte Suche bisher deinen Erwartungen?",
+                                     "Kurze Umfrage: Wie zufrieden bist du?", "Dein Feedback ist gefragt"])
+def test_umfrage_mails_sind_keine_wohnung(betreff):
+    html = "<p>Bitte bewerte uns. <a href='https://www.immobilienscout24.de/umfrage'>Los</a></p>"
+    assert aus_mail(mail("ImmoScout24 <noreply@immobilienscout24.de>", betreff, html)) == []
+
+
+def test_titel_aus_textlink_statt_betreff():
+    html = """<table><tr><td>
+      <a href="https://www.immobilienscout24.de/expose/151234567"><img src="x.jpg"></a>
+      <a href="https://www.immobilienscout24.de/expose/151234567">Altbau mit Balkon</a>
+      <p>23558 Lübeck · 750 € · 72 m² · 3 Zi.</p></td></tr></table>"""
+    a = aus_mail(mail("ImmoScout24 <noreply@immobilienscout24.de>", "29 Angebote: Mietwohnung, in Lübeck", html))
+    assert a[0].titel == "Altbau mit Balkon"
+
+
+def test_ohne_textlink_kein_betreff_als_titel():
+    html = """<table><tr><td>
+      <a href="https://www.immobilienscout24.de/expose/151234567"><img src="x.jpg"></a>
+      <p>23558 Lübeck · 750 € · 72 m² · 3 Zi.</p></td></tr></table>"""
+    a = aus_mail(mail("ImmoScout24 <noreply@immobilienscout24.de>", "29 Angebote: Mietwohnung, in Lübeck", html))
+    assert a[0].titel == ""

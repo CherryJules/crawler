@@ -42,7 +42,8 @@ PORTALE = {
 _EURO = re.compile(r"(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|eur\b)", re.I)
 _ZIMMER = re.compile(r"(\d+(?:,\d)?)\s*(?:-\s*)?(?:zimmer|zi\b|zi\.)", re.I)
 _KONTO_MAIL = re.compile(r"bestätig|willkommen|registrier|passwort|konto|anmeld|verifizier|aktivier|"
-                         r"newsletter|datenschutz|sicherheit|e-mail-adresse", re.I)
+                         r"newsletter|datenschutz|sicherheit|e-mail-adresse|"
+                         r"erwartung|umfrage|feedback|zufrieden|bewerte|meinung", re.I)
 _FLAECHE = re.compile(r"(\d+(?:,\d+)?)\s*(?:m²|m2\b|qm\b)", re.I)
 
 
@@ -143,6 +144,11 @@ def aus_mail(nachricht: EmailMessage) -> list[Angebot]:
 
     links = [(a, _ziel_id(a.get("href", ""), muster)) for a in suppe.find_all("a", href=True)]
     alle_ids = {i for _, i in links if i}
+    # Oft ist der erste Link nur ein Bild; als Titel zählt der längste Linktext derselben Anzeige.
+    titel: dict[str, str] = {}
+    for link, anzeige in links:
+        if anzeige and len(t := sauber(link.get_text(" "))) > len(titel.get(anzeige, "")):
+            titel[anzeige] = t
     angebote, gesehen = [], set()
     fremde_orte = False
     for link, anzeige in links:
@@ -160,7 +166,7 @@ def aus_mail(nachricht: EmailMessage) -> list[Angebot]:
         angebote.append(Angebot(
             quelle=name,
             id=f"{kuerzel}:{anzeige}",
-            titel=sauber(link.get_text(" ")) or sauber(nachricht.get("Subject", "")),
+            titel=titel.get(anzeige, ""),  # nicht der Betreff: der beschreibt die Suche, nicht die Wohnung
             url=_ziel(link["href"], muster, vorlage)[1],
             adresse="",
             plz=plz,
