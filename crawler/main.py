@@ -11,7 +11,8 @@ import requests
 from crawler.filter import endfilter, hinweise, vorfilter
 from crawler.quellen import alle_quellen
 from crawler.state import Zustand, ZustandKaputt, laden, speichern
-from crawler.telegram import anfrage_text, nachricht_formatieren, senden
+from crawler.befehle import verarbeiten
+from crawler.telegram import anfrage_text, nachricht_formatieren, nachrichten_holen, senden
 from crawler.wochenbericht import bericht, faellig
 
 STATE_PFAD = Path("data/state.json")
@@ -127,6 +128,16 @@ def main() -> int:
             print(f"Warnung nicht gesendet: {fehler}", file=sys.stderr)
         zustand, stumm = laden(STATE_PFAD), True
     quellen = alle_quellen()
+    namen = [q.NAME for q in quellen]
+    try:
+        for antwort in verarbeiten(zustand, nachrichten_holen(token, zustand.telegram_offset), chat_id, namen):
+            sende(antwort)
+    except Exception as fehler:  # Befehle sind Komfort; die Suche läuft trotzdem
+        print(f"Telegram-Befehle nicht verarbeitet: {fehler}", file=sys.stderr)
+    speichern(zustand, STATE_PFAD, date.today())
+    if zustand.pausiert:
+        print("Pausiert per /pause – keine Suche.")
+        return 0
     with requests.Session() as session:
         zustand = lauf(quellen, zustand, sende, session, stumm=stumm,
                        vorlage=os.environ.get("ANFRAGE_VORLAGE", "").strip(),
@@ -134,7 +145,7 @@ def main() -> int:
     jetzt = datetime.now(timezone.utc)
     if faellig(jetzt, zustand.letzte_wochenmeldung):
         try:
-            sende(bericht(zustand, [q.NAME for q in quellen]))
+            sende(bericht(zustand, namen))
             zustand.treffer_woche = 0
             zustand.letzte_wochenmeldung = jetzt.date().isoformat()
         except Exception as fehler:

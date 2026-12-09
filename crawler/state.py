@@ -18,6 +18,8 @@ class Zustand:
     treffer_woche: int = 0
     letzte_wochenmeldung: str = ""
     adressen: dict[str, str] = field(default_factory=dict)  # Adresse+Fläche -> erste ID
+    pausiert: bool = False        # per Telegram /pause
+    telegram_offset: int = 0      # letzte gelesene Telegram-Nachricht
 
 
 def laden(pfad: Path) -> Zustand:
@@ -34,6 +36,8 @@ def laden(pfad: Path) -> Zustand:
             treffer_woche=int(daten.get("treffer_woche", 0)),
             letzte_wochenmeldung=daten.get("letzte_wochenmeldung", ""),
             adressen=dict(daten.get("adressen", {})),
+            pausiert=bool(daten.get("pausiert", False)),
+            telegram_offset=int(daten.get("telegram_offset", 0)),
         )
     except (ValueError, KeyError, TypeError, AttributeError) as fehler:
         raise ZustandKaputt(str(fehler)) from fehler
@@ -51,6 +55,8 @@ def speichern(z: Zustand, pfad: Path, heute: date) -> None:
         "treffer_woche": z.treffer_woche,
         "letzte_wochenmeldung": z.letzte_wochenmeldung,
         "adressen": dict(sorted(z.adressen.items())),
+        "pausiert": z.pausiert,
+        "telegram_offset": z.telegram_offset,
     }
     pfad.parent.mkdir(parents=True, exist_ok=True)
     pfad.write_text(json.dumps(daten, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

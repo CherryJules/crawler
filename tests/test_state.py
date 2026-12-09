@@ -57,3 +57,11 @@ def test_adressen_rundreise(tmp_path):
     z = Zustand({"a"}, {}, set(), "", False, adressen={"moislingerallee12|72": "q:1"})
     speichern(z, p, date(2026, 12, 8))
     assert laden(p).adressen == {"moislingerallee12|72": "q:1"}
+
+
+def test_pause_rundreise(tmp_path):
+    p = tmp_path / "state.json"
+    z = Zustand({"a"}, {}, set(), "", False, pausiert=True, telegram_offset=42)
+    speichern(z, p, date(2026, 12, 9))
+    neu = laden(p)
+    assert neu.pausiert and neu.telegram_offset == 42

@@ -82,3 +82,13 @@ def anfrage_text(vorlage: str, a) -> str:
     werte = _Platzhalter(wohnung=wohnung, zimmer=zimmer, adresse=a.adresse, titel=a.titel)
     # Nur {wort} ersetzen, damit einzelne Klammern (z. B. in Smileys) nichts kaputt machen.
     return re.sub(r"\{(\w+)\}", lambda m: werte[m.group(1)], vorlage)
+
+
+def nachrichten_holen(token: str, offset: int) -> list[dict]:
+    """Neue Nachrichten an den Bot seit der zuletzt gelesenen (offset = deren update_id)."""
+    antwort = requests.get(f"https://api.telegram.org/bot{token}/getUpdates",
+                           params={"offset": offset + 1, "timeout": 0}, timeout=20)
+    daten = antwort.json()
+    if not daten.get("ok"):
+        raise RuntimeError(f"Telegram antwortet mit HTTP {antwort.status_code}")
+    return daten["result"]
