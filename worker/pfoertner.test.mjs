@@ -85,3 +85,16 @@ test("einrichten nur mit Schlüssel", async () => {
   assert.equal(hook.body.secret_token, "geheim");
   assert.ok(a.some((x) => x.url.includes("setMyCommands")));
 });
+
+test("einrichten prüft das Geheimwort und zeigt Telegrams Grund", async () => {
+  let a = mitFetch();
+  let r = await pfoertner.fetch(new Request("https://p.example/einrichten?schluessel=" + encodeURIComponent("Grüße!")),
+    { ...env, WEBHOOK_SECRET: "Grüße!" }, ctx);
+  assert.equal(r.status, 400);
+  assert.match(await r.text(), /WEBHOOK_SECRET/);
+  assert.equal(a.length, 0);
+
+  globalThis.fetch = async () => new Response(JSON.stringify({ ok: false, description: "Bad Request: bad webhook" }), { status: 400 });
+  r = await pfoertner.fetch(new Request("https://p.example/einrichten?schluessel=geheim"), env, ctx);
+  assert.match(await r.text(), /bad webhook/);
+});

@@ -54,17 +54,27 @@ async function einrichten(request, env) {
   if (!gleich(url.searchParams.get("schluessel"), env.WEBHOOK_SECRET)) {
     return new Response("Falscher Schlüssel.", { status: 403 });
   }
+  const text = { "Content-Type": "text/plain; charset=utf-8" };
+  if (!/^[A-Za-z0-9_-]{1,256}$/.test(env.WEBHOOK_SECRET)) {
+    return new Response("❌ WEBHOOK_SECRET enthält Zeichen, die Telegram nicht erlaubt. " +
+      "Erlaubt sind nur A–Z, a–z, 0–9, - und _ (keine Umlaute, Leerzeichen oder Sonderzeichen). " +
+      "Bitte bei Cloudflare ändern, Deploy drücken und diese Seite mit dem neuen Geheimwort öffnen.",
+      { status: 400, headers: text });
+  }
   const hook = await telegram(env, "setWebhook", {
     url: `${url.origin}/telegram`,
     secret_token: env.WEBHOOK_SECRET,
     allowed_updates: ["message"],
   });
+  if (!hook.ok) {
+    const grund = (await hook.json().catch(() => ({}))).description ?? "";
+    const tipp = hook.status === 401 || hook.status === 404 ? " TELEGRAM_TOKEN stimmt nicht." : "";
+    return new Response(`❌ Telegram hat abgelehnt (HTTP ${hook.status}): ${grund}.${tipp}`, { status: 502, headers: text });
+  }
   await telegram(env, "setMyCommands", {
     commands: Object.entries(BEFEHLE).map(([b, { beschreibung }]) => ({ command: b.slice(1), description: beschreibung })),
   });
-  return new Response(hook.ok ? "✅ Fertig: Telegram schickt Befehle jetzt an den Pförtner." :
-    `❌ Telegram hat abgelehnt (HTTP ${hook.status}). Stimmt TELEGRAM_TOKEN?`,
-    { status: hook.ok ? 200 : 502, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  return new Response("✅ Fertig: Telegram schickt Befehle jetzt an den Pförtner.", { headers: text });
 }
 
 async function nachricht(request, env) {
