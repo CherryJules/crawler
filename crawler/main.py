@@ -11,7 +11,7 @@ import requests
 from crawler.filter import endfilter, extras, hinweise, vorfilter
 from crawler.quellen import alle_quellen
 from crawler.state import Zustand, ZustandKaputt, laden, speichern
-from crawler.befehle import verarbeiten
+from crawler.befehle import abschluss, pfoertner_befehl, verarbeiten
 from crawler.telegram import anfrage_text, nachricht_formatieren, nachrichten_holen, senden
 from crawler.wochenbericht import bericht, faellig
 
@@ -56,10 +56,12 @@ def _quelle_pruefen(quelle, zustand: Zustand, sende, session) -> list:
 
 def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause: float = 1.0,
          sichern: Callable[[Zustand], None] = lambda z: None, stumm: bool = False,
-         vorlage: str = "") -> Zustand:
+         vorlage: str = "", alle: bool = False) -> Zustand:
     """sichern() läuft nach jeder gesendeten Nachricht, damit ein abgebrochener Lauf nichts doppelt schickt.
     stumm=True merkt sich alle aktuellen Angebote, ohne etwas zu schicken (Neustart nach kaputtem Zustand).
-    vorlage: persönliche Anfrage; ausgefüllt als zweite Nachricht zum Kopieren."""
+    vorlage: persönliche Anfrage; ausgefüllt als zweite Nachricht zum Kopieren.
+    alle=True (per /alle): auch schon bekannte passende Wohnungen nochmal schicken, ohne Anfrage-Vorlage."""
+    zustand.gesendet_jetzt = 0
     for quelle in quellen:
         try:
             angebote = _quelle_pruefen(quelle, zustand, sende, session)
@@ -67,7 +69,8 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
             print(f"Warnung für {quelle.NAME} nicht gesendet: {fehler}", file=sys.stderr)
             continue
         for angebot in angebote:
-            if angebot.id in zustand.gesehen:
+            bekannt = angebot.id in zustand.gesehen
+            if bekannt and not alle:
                 continue
             if stumm:
                 zustand.gesehen.add(angebot.id)
@@ -84,7 +87,7 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
                 zustand.gesehen.add(angebot.id)
                 continue
             k = schluessel(angebot)
-            doppelt = k is not None and k in zustand.adressen
+            doppelt = k is not None and zustand.adressen.get(k, angebot.id) != angebot.id
             text = (f"↪️ Dieselbe Wohnung ({angebot.adresse}) gibt es auch bei {angebot.quelle}:\n{angebot.url}"
                     if doppelt else nachricht_formatieren(angebot, hinweise(angebot), extras(angebot)))
             try:
@@ -94,11 +97,13 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
                 continue
             zustand.gesehen.add(angebot.id)
             if not doppelt:
-                zustand.treffer_woche += 1
+                zustand.gesendet_jetzt += 1
+                if not bekannt:
+                    zustand.treffer_woche += 1
                 if k:
                     zustand.adressen[k] = angebot.id
             sichern(zustand)
-            if vorlage and not doppelt:
+            if vorlage and not doppelt and not bekannt:
                 try:
                     sende(anfrage_text(vorlage, angebot))
                 except Exception as fehler:  # Angebot ist schon gemeldet, die Vorlage ist nur Komfort
@@ -129,8 +134,12 @@ def main() -> int:
         zustand, stumm = laden(STATE_PFAD), True
     quellen = alle_quellen()
     namen = [q.NAME for q in quellen]
+    befehl = os.environ.get("BEFEHL", "").strip()  # vom Cloudflare-Pförtner (worker/)
     try:
-        for antwort in verarbeiten(zustand, nachrichten_holen(token, zustand.telegram_offset), chat_id, namen):
+        antworten = verarbeiten(zustand, nachrichten_holen(token, zustand.telegram_offset), chat_id, namen)
+        if befehl:
+            antworten += pfoertner_befehl(zustand, befehl, chat_id, namen)
+        for antwort in antworten:
             sende(antwort)
     except Exception as fehler:  # Befehle sind Komfort; die Suche läuft trotzdem
         print(f"Telegram-Befehle nicht verarbeitet: {fehler}", file=sys.stderr)
@@ -140,8 +149,14 @@ def main() -> int:
         return 0
     with requests.Session() as session:
         zustand = lauf(quellen, zustand, sende, session, stumm=stumm,
-                       vorlage=os.environ.get("ANFRAGE_VORLAGE", "").strip(),
+                       vorlage=os.environ.get("ANFRAGE_VORLAGE", "").strip(), alle=zustand.alle_schicken,
                        sichern=lambda z: speichern(z, STATE_PFAD, date.today()))
+    meldung = abschluss(befehl.split(" ")[0].lower(), zustand.gesendet_jetzt) if befehl else None
+    if meldung:
+        try:
+            sende(meldung)
+        except Exception as fehler:
+            print(f"Abschlussmeldung nicht gesendet: {fehler}", file=sys.stderr)
     jetzt = datetime.now(timezone.utc)
     if faellig(jetzt, zustand.letzte_wochenmeldung):
         try:

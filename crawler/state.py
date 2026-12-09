@@ -20,6 +20,9 @@ class Zustand:
     adressen: dict[str, str] = field(default_factory=dict)  # Adresse+Fläche -> erste ID
     pausiert: bool = False        # per Telegram /pause
     telegram_offset: int = 0      # letzte gelesene Telegram-Nachricht
+    # Nur für den laufenden Durchgang, wird nicht gespeichert:
+    alle_schicken: bool = False   # per /alle: alle passenden Wohnungen nochmal schicken
+    gesendet_jetzt: int = 0       # in diesem Lauf verschickte Wohnungen
 
 
 def laden(pfad: Path) -> Zustand:

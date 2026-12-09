@@ -90,6 +90,8 @@ def nachrichten_holen(token: str, offset: int) -> list[dict]:
     """Neue Nachrichten an den Bot seit der zuletzt gelesenen (offset = deren update_id)."""
     antwort = requests.get(f"https://api.telegram.org/bot{token}/getUpdates",
                            params={"offset": offset + 1, "timeout": 0}, timeout=20)
+    if antwort.status_code == 409:  # Pförtner (Webhook) ist aktiv und nimmt die Nachrichten an
+        return []
     daten = antwort.json()
     if not daten.get("ok"):
         raise RuntimeError(f"Telegram antwortet mit HTTP {antwort.status_code}")

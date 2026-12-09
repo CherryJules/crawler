@@ -1,9 +1,12 @@
-"""Steuerbefehle per Telegram: /pause, /weiter, /status.
-Der Bot liest sie bei jedem Lauf (alle 15 Minuten) und antwortet dann."""
+"""Steuerbefehle per Telegram: /aktualisieren, /alle, /pause, /weiter, /status.
+Sie kommen sofort über den Cloudflare-Pförtner (worker/) als Workflow-Eingabe,
+oder ohne Pförtner beim nächsten Lauf über getUpdates."""
 from crawler.state import Zustand
 from crawler.wochenbericht import WARN_AB
 
 HILFE = ("Ich verstehe diese Befehle:\n"
+         "/aktualisieren – jetzt sofort suchen\n"
+         "/alle – alle aktuell passenden Wohnungen nochmal schicken\n"
          "/pause – keine Wohnungen mehr schicken\n"
          "/weiter – wieder Wohnungen schicken\n"
          "/status – zeigt, ob ich laufe")
@@ -32,8 +35,42 @@ def verarbeiten(z: Zustand, updates: list[dict], chat_id: str, quellen_namen: li
         elif befehl == "/weiter":
             z.pausiert = False
             antworten.append("▶️ Geht weiter. Ab dem nächsten Lauf schicke ich wieder neue Wohnungen.")
+        elif befehl in ("/aktualisieren", "/alle"):
+            if z.pausiert:
+                antworten.append("⏸️ Ich bin pausiert. Schreib erst /weiter.")
+            elif befehl == "/alle":
+                z.alle_schicken = True
+                antworten.append("📋 Ich schicke dir gleich alle aktuell passenden Wohnungen.")
+            else:
+                antworten.append("🔄 Ich suche jetzt.")
         elif befehl == "/status":
             antworten.append(_status(z, quellen_namen))
         else:
             antworten.append(HILFE)
     return antworten
+
+
+SUCHBEFEHLE = ("/aktualisieren", "/alle")
+
+
+def pfoertner_befehl(z: Zustand, befehl: str, chat_id: str, quellen_namen: list[str]) -> list[str]:
+    """Befehl, den der Cloudflare-Pförtner als Workflow-Eingabe mitgibt.
+    Für Suchbefehle hat der Pförtner schon geantwortet, daher keine zweite Antwort."""
+    update = {"update_id": 0, "message": {"chat": {"id": chat_id}, "text": befehl}}
+    antworten = verarbeiten(z, [update], chat_id, quellen_namen)
+    if befehl.split(" ")[0].lower() in SUCHBEFEHLE and not z.pausiert:
+        return []
+    return antworten
+
+
+def abschluss(befehl: str, n: int) -> str | None:
+    """Rückmeldung am Ende eines per Befehl gestarteten Suchlaufs."""
+    if befehl == "/aktualisieren":
+        if n == 0:
+            return "✅ Suche fertig: keine neuen passenden Wohnungen."
+        return f"✅ Suche fertig: {n} neue passende Wohnung{'' if n == 1 else 'en'}."
+    if befehl == "/alle":
+        if n == 0:
+            return "✅ Fertig: gerade keine passenden Wohnungen online."
+        return f"✅ Fertig: {n} passende Wohnung{'' if n == 1 else 'en'} geschickt."
+    return None

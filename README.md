@@ -48,7 +48,7 @@ Persönliche Angaben (Namen, Telefon) gehören nur in das Secret, nie ins Repo.
 Im Repo auf **Actions → „Wohnungen prüfen“ → Run workflow** klicken. Nach etwa einer Minute kommen die aktuell passenden Wohnungen aufs Handy. Danach läuft alles automatisch alle 15 Minuten.
 
 ## Gut zu wissen
-- **Steuern per Telegram:** Schreib dem Bot `/pause`, `/weiter` oder `/status`. Er antwortet beim nächsten Lauf, also nach spätestens etwa 15 Minuten.
+- **Steuern per Telegram:** `/aktualisieren` (sofort suchen), `/alle` (alle passenden Wohnungen nochmal schicken), `/pause`, `/weiter`, `/status`. Ohne Pförtner antwortet der Bot beim nächsten Lauf (bis zu 15 Minuten), mit Pförtner sofort – Einrichtung: [worker/ANLEITUNG.md](worker/ANLEITUNG.md).
 - GitHub startet die Läufe manchmal ein paar Minuten später als geplant.
 - **Jeden Sonntag gegen 18 Uhr** kommt ein 💚 Wochenbericht: ob alles läuft und wie viele Treffer es gab.
 - Bei Portal-Mails ist der Preis oft nicht als „kalt“ oder „warm“ beschriftet. Solche Angebote kommen mit dem Hinweis „nur Warmmiete bekannt“ – bitte selbst nachrechnen.

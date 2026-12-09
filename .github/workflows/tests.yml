@@ -18,3 +18,4 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: pytest -q
+      - run: node --test worker/pfoertner.test.mjs

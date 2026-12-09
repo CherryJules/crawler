@@ -1,0 +1,56 @@
+# Pförtner einrichten (sofortige Telegram-Befehle)
+
+Ohne Pförtner liest der Bot Befehle nur alle 15 Minuten. Mit Pförtner startet
+`/aktualisieren` sofort eine Suche, `/alle` schickt alle aktuell passenden
+Wohnungen noch einmal, und `/pause`, `/weiter`, `/status` antworten nach etwa einer Minute.
+
+Der Pförtner ist ein kleines, kostenloses Programm bei Cloudflare ([pfoertner.js](pfoertner.js)).
+Er nimmt deine Telegram-Nachrichten an und startet den Crawler auf GitHub.
+
+Dauer: etwa 15 Minuten. Du brauchst den **Telegram-Bot-Token** (den du bei GitHub als
+`TELEGRAM_TOKEN` eingetragen hast; falls nicht mehr zur Hand: in Telegram bei **@BotFather**
+→ `/mybots` → dein Bot → **API Token**) und deine **Chat-ID** (wie `TELEGRAM_CHAT_ID`).
+
+## 1. GitHub-Schlüssel erstellen (darf nur Läufe starten)
+
+1. Öffne <https://github.com/settings/personal-access-tokens/new>.
+2. **Token name:** `Pförtner`
+3. **Expiration:** 1 Jahr (danach einfach einen neuen erstellen; der Bot sagt Bescheid, wenn er abgelaufen ist).
+4. **Repository access:** *Only select repositories* → `crawler`.
+5. **Permissions → Repository permissions → Actions:** *Read and write*. Sonst nichts.
+6. **Generate token** und den Schlüssel kopieren (er wird nur einmal angezeigt).
+
+## 2. Pförtner bei Cloudflare anlegen
+
+1. Kostenloses Konto anlegen: <https://dash.cloudflare.com/sign-up>
+2. Links **Workers & Pages** (bzw. *Compute → Workers*) → **Create** → **Start with Hello World!**
+3. Name: `wohnung-pfoertner` → **Deploy**.
+4. **Edit code** → den ganzen Beispielcode löschen → den Inhalt von [pfoertner.js](pfoertner.js) einfügen → **Deploy**.
+5. Zurück zum Worker → **Settings → Variables and Secrets → Add**. Vier Einträge, jeweils Typ **Secret**:
+
+   | Name | Wert |
+   |---|---|
+   | `TELEGRAM_TOKEN` | Bot-Token von @BotFather |
+   | `TELEGRAM_CHAT_ID` | deine Chat-ID |
+   | `GITHUB_TOKEN` | der Schlüssel aus Schritt 1 |
+   | `WEBHOOK_SECRET` | ein selbst ausgedachtes Geheimwort, mindestens 30 Zeichen, nur Buchstaben, Ziffern, `-` und `_` |
+
+   → **Deploy**.
+
+## 3. Telegram mit dem Pförtner verbinden
+
+Die Adresse deines Workers steht oben auf der Worker-Seite, z. B.
+`https://wohnung-pfoertner.DEINNAME.workers.dev`. Öffne im Browser einmal:
+
+```
+https://wohnung-pfoertner.DEINNAME.workers.dev/einrichten?schluessel=DEIN-WEBHOOK_SECRET
+```
+
+Es erscheint „✅ Fertig“. Schreib dem Bot jetzt `/status`: nach etwa einer Minute kommt die Antwort.
+In Telegram erscheint außerdem ein Menü (Taste `/`) mit allen Befehlen.
+
+## Rückgängig machen
+
+Worker bei Cloudflare löschen und einmal diese Adresse öffnen (Token einsetzen):
+`https://api.telegram.org/botDEIN-TOKEN/deleteWebhook`. Danach liest der Bot Befehle wieder
+alle 15 Minuten selbst.

@@ -3,7 +3,12 @@ name: Wohnungen prüfen
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"   # alle 15 Minuten, nicht zur vollen Viertelstunde (dann ist GitHub überlastet und lässt Läufe aus)
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      befehl:
+        description: "Telegram-Befehl vom Pförtner (z. B. /aktualisieren, /alle)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -34,6 +39,7 @@ jobs:
           GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
           GMAIL_APP_PASSWORT: ${{ secrets.GMAIL_APP_PASSWORT }}
           ANFRAGE_VORLAGE: ${{ secrets.ANFRAGE_VORLAGE }}
+          BEFEHL: ${{ inputs.befehl }}
 
       - name: Zustand speichern
         if: always()

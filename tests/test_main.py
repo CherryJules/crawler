@@ -200,3 +200,25 @@ def test_anfrage_als_zweite_nachricht():
 def test_ohne_vorlage_keine_anfrage():
     z, s = starte([FakeQuelle("Q", [angebot("q:1")])], leer())
     assert len(s) == 1
+
+
+def test_alle_schickt_bekannte_passende_nochmal():
+    q = FakeQuelle("Q", [angebot("q:1"), angebot("q:2", zimmer=2)])
+    z, _ = starte([q], leer())
+    gesendet = []
+    z = lauf([q], z, gesendet.append, None, pause=0, alle=True, vorlage="Anfrage {wohnung}")
+    assert len(gesendet) == 1 and "Anfrage" not in gesendet[0]   # q:2 passt nicht, keine Vorlage
+    assert z.gesendet_jetzt == 1 and z.treffer_woche == 1           # Wochenzähler nicht doppelt
+
+
+def test_alle_kein_doppelt_hinweis_fuer_sich_selbst():
+    q = FakeQuelle("Q", [angebot("q:1", adresse="Moislinger Allee 12, 23558 Lübeck", flaeche=72)])
+    z, _ = starte([q], leer())
+    gesendet = []
+    lauf([q], z, gesendet.append, None, pause=0, alle=True)
+    assert len(gesendet) == 1 and "Dieselbe Wohnung" not in gesendet[0]
+
+
+def test_gesendet_jetzt_zaehlt_normalen_lauf():
+    z, s = starte([FakeQuelle("Q", [angebot("q:1"), angebot("q:2")])], leer())
+    assert z.gesendet_jetzt == 2
