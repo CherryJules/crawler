@@ -149,5 +149,7 @@
   "zuletzt_aktiv": "2026-12-09",
   "treffer_woche": 39,
   "letzte_wochenmeldung": "",
-  "adressen": {}
+  "adressen": {},
+  "pausiert": false,
+  "telegram_offset": 126838433
 }
