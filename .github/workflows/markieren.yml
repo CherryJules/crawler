@@ -1,0 +1,48 @@
+name: Markieren
+
+# Startet der Pförtner, wenn in Telegram ein Knopf unter einer Wohnung gedrückt wird.
+on:
+  workflow_dispatch:
+    inputs:
+      aktion: { description: "angefragt, besichtigung, passt_nicht oder zurueck", required: true }
+      id: { description: "Wohnungs-ID", required: true }
+      titel: { description: "Kurzbeschreibung", required: false, default: "" }
+      url: { description: "Link zur Anzeige", required: false, default: "" }
+      wer: { description: "Wer gedrückt hat", required: false, default: "" }
+      zeit: { description: "Zeitpunkt des Klicks (ISO)", required: true }
+
+permissions:
+  contents: write
+
+jobs:
+  markieren:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Klick speichern
+        run: python -m crawler.markierungen
+        env:  # über env statt direkt im Befehl, damit Text aus Telegram nie als Befehl läuft
+          MARK_AKTION: ${{ inputs.aktion }}
+          MARK_ID: ${{ inputs.id }}
+          MARK_TITEL: ${{ inputs.titel }}
+          MARK_URL: ${{ inputs.url }}
+          MARK_WER: ${{ inputs.wer }}
+          MARK_ZEIT: ${{ inputs.zeit }}
+
+      - name: Hochladen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/markierungen
+          git commit -m "chore: Markierung gespeichert"
+          for versuch in 1 2 3 4 5; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((versuch * 3))
+          done
+          exit 1

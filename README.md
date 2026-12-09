@@ -49,6 +49,8 @@ Im Repo auf **Actions → „Wohnungen prüfen“ → Run workflow** klicken. Na
 
 ## Gut zu wissen
 - **Steuern per Telegram:** `/aktualisieren` (sofort suchen), `/alle` (alle passenden Wohnungen nochmal schicken), `/pause`, `/weiter`, `/status`. Ohne Pförtner antwortet der Bot beim nächsten Lauf (bis zu 15 Minuten), mit Pförtner sofort – Einrichtung: [worker/ANLEITUNG.md](worker/ANLEITUNG.md).
+- **Knöpfe unter jeder Wohnung** (nur mit Pförtner): ✅ Angefragt, 📅 Besichtigung, 👎 Passt nicht (klappt die Nachricht ein), ↩️ Rückgängig. Gespeichert in `data/markierungen/`; der Wochenbericht listet die Anfragen und Besichtigungen der Woche, `/alle` überspringt „Passt nicht“.
+- **Gemeinsame Gruppe:** Bot in eine Telegram-Gruppe aufnehmen, dort `/id` schreiben und die Nummer als `TELEGRAM_CHAT_ID` eintragen (siehe [worker/ANLEITUNG.md](worker/ANLEITUNG.md)).
 - GitHub startet die Läufe manchmal ein paar Minuten später als geplant.
 - **Jeden Sonntag gegen 18 Uhr** kommt ein 💚 Wochenbericht: ob alles läuft und wie viele Treffer es gab.
 - Bei Portal-Mails ist der Preis oft nicht als „kalt“ oder „warm“ beschriftet. Solche Angebote kommen mit dem Hinweis „nur Warmmiete bekannt“ – bitte selbst nachrechnen.

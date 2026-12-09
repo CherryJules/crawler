@@ -117,3 +117,88 @@ test("Zeitplan-Fehler meldet sich einmal am Morgen, sonst still", async () => {
   await pfoertner.scheduled(uhr("2026-12-09T07:00:00Z"), env, sofort);
   assert.match(a.find((x) => x.url.includes("sendMessage")).body.text, /401/);
 });
+
+const ANZEIGE = "🏠 TRAVE – 3 Zimmer, 75 m²\nHelle Wohnung <mit> Balkon\nMusterweg 1, 23560 Lübeck\nhttps://www.trave.de/x";
+
+function klick(daten, { chat = 111, text = ANZEIGE, secret = "geheim", name = "Sophie" } = {}) {
+  return new Request("https://p.example/telegram", {
+    method: "POST",
+    headers: { "X-Telegram-Bot-Api-Secret-Token": secret, "Content-Type": "application/json" },
+    body: JSON.stringify({ update_id: 2, callback_query: { id: "cb1", data: daten, from: { first_name: name },
+      message: { message_id: 55, chat: { id: chat }, text } } }),
+  });
+}
+
+const knopfTexte = (aufruf) => aufruf.body.reply_markup.inline_keyboard.flat().map((k) => k.text);
+
+test("Angefragt: speichert bei GitHub, Statuszeile oben, andere Knöpfe bleiben", async () => {
+  const a = mitFetch({ "api.github.com": 204 });
+  const r = await pfoertner.fetch(klick("a|trave:642"), env, ctx);
+  assert.equal(r.status, 200);
+  const gh = a.find((x) => x.url.includes("api.github.com"));
+  assert.match(gh.url, /workflows\/markieren\.yml\/dispatches$/);
+  assert.equal(gh.body.inputs.aktion, "angefragt");
+  assert.equal(gh.body.inputs.id, "trave:642");
+  assert.equal(gh.body.inputs.wer, "Sophie");
+  assert.equal(gh.body.inputs.url, "https://www.trave.de/x");
+  assert.match(gh.body.inputs.titel, /TRAVE.*Helle Wohnung/);
+  assert.match(gh.body.inputs.zeit, /^\d{4}-\d\d-\d\dT/);
+  const edit = a.find((x) => x.url.includes("editMessageText"));
+  assert.equal(edit.body.message_id, 55);
+  assert.equal(edit.body.text, "✅ Angefragt – Sophie\n" + ANZEIGE);
+  assert.deepEqual(knopfTexte(edit), ["📅 Besichtigung", "👎 Passt nicht", "↩️ Rückgängig"]);
+  assert.ok(a.some((x) => x.url.includes("answerCallbackQuery")));
+});
+
+test("Passt nicht klappt die Nachricht ein, Rückgängig stellt sie wieder her", async () => {
+  let a = mitFetch({ "api.github.com": 204 });
+  await pfoertner.fetch(klick("n|trave:642", { text: "✅ Angefragt – Julia\n" + ANZEIGE }), env, ctx);
+  let edit = a.find((x) => x.url.includes("editMessageText"));
+  assert.equal(edit.body.parse_mode, "HTML");
+  assert.equal(edit.body.text, "👎 Passt nicht – Sophie\n<blockquote expandable>" +
+    ANZEIGE.replace("<mit>", "&lt;mit&gt;") + "</blockquote>");
+  assert.deepEqual(knopfTexte(edit), ["↩️ Rückgängig"]);
+
+  a = mitFetch({ "api.github.com": 204 });
+  await pfoertner.fetch(klick("z|trave:642", { text: "👎 Passt nicht – Sophie\n" + ANZEIGE }), env, ctx);
+  assert.equal(a.find((x) => x.url.includes("github")).body.inputs.aktion, "zurueck");
+  edit = a.find((x) => x.url.includes("editMessageText"));
+  assert.equal(edit.body.text, ANZEIGE);
+  assert.equal(edit.body.parse_mode, undefined);
+  assert.deepEqual(knopfTexte(edit), ["✅ Angefragt", "📅 Besichtigung", "👎 Passt nicht"]);
+});
+
+test("Klick aus fremdem Chat wird ignoriert", async () => {
+  const a = mitFetch();
+  await pfoertner.fetch(klick("a|trave:642", { chat: 999 }), env, ctx);
+  assert.equal(a.filter((x) => !x.url.includes("answerCallbackQuery")).length, 0);
+});
+
+test("Klick ohne gültiges Geheimnis wird abgewiesen", async () => {
+  const a = mitFetch();
+  const r = await pfoertner.fetch(klick("a|trave:642", { secret: "x" }), env, ctx);
+  assert.equal(r.status, 403);
+  assert.equal(a.length, 0);
+});
+
+test("GitHub-Fehler beim Klick: Hinweis, Nachricht bleibt", async () => {
+  const a = mitFetch({ "api.github.com": 401 });
+  await pfoertner.fetch(klick("b|trave:642"), env, ctx);
+  assert.equal(a.filter((x) => x.url.includes("editMessageText")).length, 0);
+  assert.match(a.find((x) => x.url.includes("answerCallbackQuery")).body.text, /401/);
+});
+
+test("/id nennt die Chat-Nummer, auch in fremden Chats", async () => {
+  const a = mitFetch();
+  await pfoertner.fetch(telegram("/id@MeinBot", { chat: -100123 }), env, ctx);
+  const tg = a.find((x) => x.url.includes("sendMessage"));
+  assert.equal(tg.body.chat_id, -100123);
+  assert.match(tg.body.text, /-100123/);
+  assert.equal(a.filter((x) => x.url.includes("github")).length, 0);
+});
+
+test("einrichten fordert auch Knopf-Klicks an", async () => {
+  const a = mitFetch();
+  await pfoertner.fetch(new Request("https://p.example/einrichten?schluessel=geheim"), env, ctx);
+  assert.deepEqual(a.find((x) => x.url.includes("setWebhook")).body.allowed_updates, ["message", "callback_query"]);
+});

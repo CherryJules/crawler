@@ -49,6 +49,74 @@ async function crawlerStarten(env, befehl) {
   });
 }
 
+// --- Knöpfe unter den Wohnungen (die Python-Seite baut dieselben: crawler/telegram.py knoepfe) ---
+
+const MARKIEREN = "markieren.yml";
+const AKTIONEN = {
+  a: { name: "angefragt", knopf: "✅ Angefragt", status: "✅ Angefragt" },
+  b: { name: "besichtigung", knopf: "📅 Besichtigung", status: "📅 Besichtigung" },
+  n: { name: "passt_nicht", knopf: "👎 Passt nicht", status: "👎 Passt nicht" },
+  z: { name: "zurueck", knopf: "↩️ Rückgängig" },
+};
+const STATUSZEILE = /^(✅ Angefragt|📅 Besichtigung|👎 Passt nicht) – .*\n/;
+
+const html = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function tastatur(code, id) {
+  const knopf = (c) => ({ text: AKTIONEN[c].knopf, callback_data: `${c}|${id}` });
+  if (code === "z") return { inline_keyboard: [["a", "b", "n"].map(knopf)] };
+  if (code === "n") return { inline_keyboard: [[knopf("z")]] };
+  return { inline_keyboard: [["a", "b", "n"].filter((c) => c !== code).map(knopf).concat(knopf("z"))] };
+}
+
+async function markieren(env, eingaben) {
+  return fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${MARKIEREN}/dispatches`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "wohnungs-crawler-pfoertner",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ref: "main", inputs: eingaben }),
+  });
+}
+
+async function knopfdruck(env, cb) {
+  const antworte = (text) => telegram(env, "answerCallbackQuery", { callback_query_id: cb.id, text });
+  const msg = cb.message ?? {};
+  // Der Bot ist öffentlich auffindbar: nur dein Chat darf markieren.
+  if (String(msg.chat?.id) !== String(env.TELEGRAM_CHAT_ID)) return antworte("");
+  const [code, id] = String(cb.data ?? "").split("|");
+  if (!(code in AKTIONEN) || !id) return antworte("");
+
+  const wer = cb.from?.first_name ?? "";
+  const original = String(msg.text ?? "").replace(STATUSZEILE, "");
+  const zeilen = original.split("\n");
+  const start = await markieren(env, {
+    aktion: AKTIONEN[code].name,
+    id,
+    titel: zeilen.slice(0, 2).join(" · ").slice(0, 200),
+    url: zeilen.findLast((z) => /^https:\/\//.test(z)) ?? "",
+    wer,
+    zeit: new Date().toISOString(),
+  });
+  if (!start.ok) return antworte(`⚠️ Nicht gespeichert (GitHub antwortet HTTP ${start.status}).`);
+
+  const status = AKTIONEN[code].status ? `${AKTIONEN[code].status} – ${wer}` : "";
+  const neu = { chat_id: msg.chat.id, message_id: msg.message_id, reply_markup: tastatur(code, id),
+    link_preview_options: { is_disabled: true } };
+  if (code === "n") {  // einklappen: Anzeige bleibt zum Aufklappen da
+    Object.assign(neu, { parse_mode: "HTML",
+      text: `${html(status)}\n<blockquote expandable>${html(original)}</blockquote>` });
+  } else {
+    neu.text = status ? `${status}\n${original}` : original;
+  }
+  await telegram(env, "editMessageText", neu);
+  return antworte(code === "z" ? "Zurückgesetzt" : "Gemerkt");
+}
+
 async function einrichten(request, env) {
   const url = new URL(request.url);
   if (!gleich(url.searchParams.get("schluessel"), env.WEBHOOK_SECRET)) {
@@ -64,7 +132,7 @@ async function einrichten(request, env) {
   const hook = await telegram(env, "setWebhook", {
     url: `${url.origin}/telegram`,
     secret_token: env.WEBHOOK_SECRET,
-    allowed_updates: ["message"],
+    allowed_updates: ["message", "callback_query"],
   });
   if (!hook.ok) {
     const grund = (await hook.json().catch(() => ({}))).description ?? "";
@@ -82,11 +150,21 @@ async function nachricht(request, env) {
     return new Response("nein", { status: 403 });
   }
   const update = await request.json().catch(() => ({}));
+  if (update.callback_query) {
+    await knopfdruck(env, update.callback_query);
+    return new Response("ok");
+  }
   const msg = update.message ?? {};
+  const befehl = (msg.text ?? "").trim().split(/\s+/)[0].split("@")[0].toLowerCase();
+  // /id verrät nur dem Chat seine eigene Nummer; nötig, um eine Gruppe einzurichten.
+  if (befehl === "/id" && msg.chat?.id !== undefined) {
+    await telegram(env, "sendMessage", { chat_id: msg.chat.id,
+      text: `Die Chat-ID hier ist: ${msg.chat.id}\nTrage sie als TELEGRAM_CHAT_ID bei GitHub und Cloudflare ein.` });
+    return new Response("ok");
+  }
   // Der Bot ist öffentlich auffindbar: nur dein Chat darf steuern.
   if (String(msg.chat?.id) !== String(env.TELEGRAM_CHAT_ID)) return new Response("ok");
 
-  const befehl = (msg.text ?? "").trim().split(/\s+/)[0].split("@")[0].toLowerCase();
   if (!(befehl in BEFEHLE)) {
     await sende(env, HILFE);
     return new Response("ok");

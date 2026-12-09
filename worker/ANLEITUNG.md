@@ -59,6 +59,27 @@ GitHubs eigener Zeitplan lässt viele Läufe ausfallen. Der Pförtner stößt di
 Ab jetzt startet alle 15 Minuten eine Suche. Klappt das Starten nicht (z. B. GitHub-Schlüssel abgelaufen),
 kommt einmal am Morgen eine Warnung in Telegram.
 
+## 5. Knöpfe unter den Wohnungen
+
+Unter jeder neuen Wohnung erscheinen **✅ Angefragt**, **📅 Besichtigung** und **👎 Passt nicht**.
+Ein Klick ändert die Nachricht sofort; gespeichert wird er etwa eine Minute später vom Workflow „Markieren“.
+
+Einmalig nach dem Update:
+1. Neuen Inhalt von [pfoertner.js](pfoertner.js) bei Cloudflare einfügen → **Deploy**.
+2. Die Adresse aus Schritt 3 (`…/einrichten?schluessel=…`) noch einmal öffnen, damit Telegram auch Knopf-Klicks schickt.
+
+## 6. Gemeinsame Gruppe (z. B. mit Mitbewohnerin)
+
+1. In Telegram eine Gruppe anlegen, die andere Person und den Bot hinzufügen.
+2. In der Gruppe `/id` schreiben. Der Bot antwortet mit einer Nummer, meist mit Minus davor (z. B. `-1001234567890`).
+3. Diese Nummer (mit Minus) als `TELEGRAM_CHAT_ID` eintragen – **an zwei Stellen**:
+   - GitHub: Repository → **Settings → Secrets and variables → Actions** → `TELEGRAM_CHAT_ID` → **Update**.
+   - Cloudflare: Worker → **Settings → Variables and Secrets** → `TELEGRAM_CHAT_ID` ändern → **Deploy**.
+4. In der Gruppe `/status` schreiben: nach etwa einer Minute antwortet der Bot dort.
+
+Der Bot liest eure normalen Nachrichten in der Gruppe nicht mit (Telegram-Standard), nur Befehle und Knopf-Klicks.
+Der Einzel-Chat mit dem Bot bekommt danach nichts mehr.
+
 ## Rückgängig machen
 
 Worker bei Cloudflare löschen und einmal diese Adresse öffnen (Token einsetzen):

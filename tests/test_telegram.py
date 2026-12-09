@@ -96,3 +96,36 @@ def test_anfrage_fehlende_werte():
 
 def test_anfrage_unbekannte_klammern_bleiben_stehen():
     assert anfrage_text("Hallo {name} :-{ {wohnung}", _a(zimmer=None, adresse="")) == "Hallo {name} :-{ Wohnung"
+
+
+def test_knoepfe():
+    from crawler.telegram import knoepfe
+    k = knoepfe("is24:123")
+    zeile = k["inline_keyboard"][0]
+    assert [b["text"] for b in zeile] == ["✅ Angefragt", "📅 Besichtigung", "👎 Passt nicht"]
+    assert [b["callback_data"] for b in zeile] == ["a|is24:123", "b|is24:123", "n|is24:123"]
+
+
+def test_keine_knoepfe_bei_zu_langer_id():
+    from crawler.telegram import knoepfe
+    assert knoepfe("x" * 70) is None
+
+
+def test_senden_mit_knoepfen(monkeypatch):
+    import crawler.telegram as t
+    gesendet = {}
+
+    class Antwort:
+        ok = True
+        status_code = 200
+        def json(self): return {"ok": True}
+
+    def post(url, json, timeout):
+        gesendet.clear()
+        gesendet.update(json)
+        return Antwort()
+    monkeypatch.setattr(t.requests, "post", post)
+    t.senden("x", "tok", "1", knoepfe={"inline_keyboard": []})
+    assert gesendet["reply_markup"] == {"inline_keyboard": []}
+    t.senden("x", "tok", "1")
+    assert "reply_markup" not in gesendet

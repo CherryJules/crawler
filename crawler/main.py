@@ -9,11 +9,12 @@ from typing import Callable
 import requests
 
 from crawler.filter import endfilter, extras, hinweise, vorfilter
+from crawler import markierungen
 from crawler.infos import infos
 from crawler.quellen import alle_quellen
 from crawler.state import Zustand, ZustandKaputt, laden, speichern
 from crawler.befehle import abschluss, pfoertner_befehl, verarbeiten
-from crawler.telegram import anfrage_text, nachricht_formatieren, nachrichten_holen, senden
+from crawler.telegram import anfrage_text, knoepfe, nachricht_formatieren, nachrichten_holen, senden
 from crawler.wochenbericht import bericht, faellig
 
 STATE_PFAD = Path("data/state.json")
@@ -57,11 +58,14 @@ def _quelle_pruefen(quelle, zustand: Zustand, sende, session) -> list:
 
 def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause: float = 1.0,
          sichern: Callable[[Zustand], None] = lambda z: None, stumm: bool = False,
-         vorlage: str = "", alle: bool = False) -> Zustand:
+         vorlage: str = "", alle: bool = False, ausblenden: set[str] = frozenset(),
+         knoepfe: Callable[[str], dict | None] = lambda angebot_id: None) -> Zustand:
     """sichern() läuft nach jeder gesendeten Nachricht, damit ein abgebrochener Lauf nichts doppelt schickt.
     stumm=True merkt sich alle aktuellen Angebote, ohne etwas zu schicken (Neustart nach kaputtem Zustand).
     vorlage: persönliche Anfrage; ausgefüllt als zweite Nachricht zum Kopieren.
-    alle=True (per /alle): auch schon bekannte passende Wohnungen nochmal schicken, ohne Anfrage-Vorlage."""
+    alle=True (per /alle): auch schon bekannte passende Wohnungen nochmal schicken, ohne Anfrage-Vorlage.
+    ausblenden: per 👎 als unpassend markierte Wohnungen, die /alle nicht nochmal schickt.
+    knoepfe(id): Telegram-Knöpfe unter der Wohnungsnachricht (nicht unter Anfrage oder Doppelt-Hinweis)."""
     zustand.gesendet_jetzt = 0
     for quelle in quellen:
         try:
@@ -71,7 +75,7 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
             continue
         for angebot in angebote:
             bekannt = angebot.id in zustand.gesehen
-            if bekannt and not alle:
+            if bekannt and (not alle or angebot.id in ausblenden):
                 continue
             if stumm:
                 zustand.gesehen.add(angebot.id)
@@ -91,8 +95,9 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
             doppelt = k is not None and zustand.adressen.get(k, angebot.id) != angebot.id
             text = (f"↪️ Dieselbe Wohnung ({angebot.adresse}) gibt es auch bei {angebot.quelle}:\n{angebot.url}"
                     if doppelt else nachricht_formatieren(angebot, hinweise(angebot), extras(angebot), infos(angebot)))
+            knopf = None if doppelt else knoepfe(angebot.id)
             try:
-                sende(text)
+                sende(text, knopf) if knopf else sende(text)
             except Exception as fehler:
                 print(f"Senden fehlgeschlagen für {angebot.id}: {fehler}", file=sys.stderr)
                 continue
@@ -116,8 +121,8 @@ def main() -> int:
     token = os.environ["TELEGRAM_TOKEN"]
     chat_id = os.environ["TELEGRAM_CHAT_ID"]
 
-    def sende(text: str) -> None:
-        senden(text, token, chat_id)
+    def sende(text: str, knopf: dict | None = None) -> None:
+        senden(text, token, chat_id, knoepfe=knopf)
 
     try:
         zustand = laden(STATE_PFAD)
@@ -148,9 +153,11 @@ def main() -> int:
     if zustand.pausiert:
         print("Pausiert per /pause – keine Suche.")
         return 0
+    markiert = markierungen.laden()
     with requests.Session() as session:
         zustand = lauf(quellen, zustand, sende, session, stumm=stumm,
                        vorlage=os.environ.get("ANFRAGE_VORLAGE", "").strip(), alle=zustand.alle_schicken,
+                       ausblenden=markierungen.ausgeblendet(markiert), knoepfe=knoepfe,
                        sichern=lambda z: speichern(z, STATE_PFAD, date.today()))
     meldung = abschluss(befehl.split(" ")[0].lower(), zustand.gesendet_jetzt) if befehl else None
     if meldung:
@@ -161,7 +168,7 @@ def main() -> int:
     jetzt = datetime.now(timezone.utc)
     if faellig(jetzt, zustand.letzte_wochenmeldung):
         try:
-            sende(bericht(zustand, namen))
+            sende(bericht(zustand, namen, markiert, jetzt))
             zustand.treffer_woche = 0
             zustand.letzte_wochenmeldung = jetzt.date().isoformat()
         except Exception as fehler:

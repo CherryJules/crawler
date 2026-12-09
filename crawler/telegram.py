@@ -58,15 +58,24 @@ def nachtruhe(jetzt: datetime) -> bool:
     return stunde >= NACHTRUHE_VON or stunde < NACHTRUHE_BIS
 
 
-def senden(text: str, token: str, chat_id: str, jetzt: datetime | None = None) -> None:
+def knoepfe(angebot_id: str) -> dict | None:
+    """Knöpfe unter einer Wohnung; die Klicks verarbeitet der Pförtner (worker/pfoertner.js).
+    Telegram erlaubt höchstens 64 Bytes pro Knopf-Daten."""
+    if len(f"n|{angebot_id}".encode()) > 64:
+        return None
+    return {"inline_keyboard": [[{"text": "✅ Angefragt", "callback_data": f"a|{angebot_id}"},
+                                 {"text": "📅 Besichtigung", "callback_data": f"b|{angebot_id}"},
+                                 {"text": "👎 Passt nicht", "callback_data": f"n|{angebot_id}"}]]}
+
+
+def senden(text: str, token: str, chat_id: str, jetzt: datetime | None = None,
+           knoepfe: dict | None = None) -> None:
     """Nachts kommen Nachrichten trotzdem sofort an, aber ohne Ton."""
     still = nachtruhe(jetzt or datetime.now(timezone.utc))
-    antwort = requests.post(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        json={"chat_id": chat_id, "text": text, "disable_web_page_preview": True,
-              "disable_notification": still},
-        timeout=20,
-    )
+    daten = {"chat_id": chat_id, "text": text, "disable_web_page_preview": True, "disable_notification": still}
+    if knoepfe:
+        daten["reply_markup"] = knoepfe
+    antwort = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json=daten, timeout=20)
     if not antwort.ok or not antwort.json().get("ok"):
         raise RuntimeError(f"Telegram antwortet mit HTTP {antwort.status_code}")
 

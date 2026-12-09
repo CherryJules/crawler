@@ -125,7 +125,7 @@ def test_main_kaputter_zustand_neustart_still(tmp_path, monkeypatch):
     monkeypatch.setattr(m, "alle_quellen", lambda: [FakeQuelle("Q", [angebot("q:1")])])
     monkeypatch.setattr(m.time, "sleep", lambda s: None)
     gesendet = []
-    monkeypatch.setattr(m, "senden", lambda text, token, chat: gesendet.append(text))
+    monkeypatch.setattr(m, "senden", lambda text, token, chat, **kw: gesendet.append(text))
     monkeypatch.setenv("TELEGRAM_TOKEN", "t")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "c")
     assert m.main() == 0
@@ -162,7 +162,7 @@ def test_main_fehlender_zustand_neben_kaputtem_ist_still(tmp_path, monkeypatch):
     monkeypatch.setattr(m, "alle_quellen", lambda: [FakeQuelle("Q", [angebot("q:1")])])
     monkeypatch.setattr(m.time, "sleep", lambda s: None)
     gesendet = []
-    monkeypatch.setattr(m, "senden", lambda text, token, chat: gesendet.append(text))
+    monkeypatch.setattr(m, "senden", lambda text, token, chat, **kw: gesendet.append(text))
     monkeypatch.setenv("TELEGRAM_TOKEN", "t")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "c")
     assert m.main() == 0
@@ -229,3 +229,21 @@ def test_nachricht_enthaelt_zusatzinfos():
     _, s = starte([FakeQuelle("Q", [a])], leer())
     assert "📍 ca. St. Lorenz Süd/Buntekuh · 2. OG, kein Aufzug · Kaution 2.400 €" in s[0]
     assert "🌿 Balkon" in s[0]
+
+
+def test_wohnung_bekommt_knoepfe_anfrage_und_doppelt_nicht():
+    gesendet = []
+    knopf = lambda id: {"id": id}
+    q = FakeQuelle("Q", [angebot("q:1", adresse="Moislinger Allee 12, 23558 Lübeck", flaeche=72),
+                         angebot("q:2", adresse="Moislinger Allee 12, 23558 Lübeck", flaeche=72)])
+    lauf([q], leer(), lambda text, k=None: gesendet.append((text, k)), None, pause=0,
+         vorlage="Anfrage {wohnung}", knoepfe=knopf)
+    assert [k for _, k in gesendet] == [{"id": "q:1"}, None, None]   # Wohnung, Anfrage, Doppelt-Hinweis
+
+
+def test_alle_ueberspringt_passt_nicht():
+    q = FakeQuelle("Q", [angebot("q:1"), angebot("q:2")])
+    z, _ = starte([q], leer())
+    gesendet = []
+    lauf([q], z, gesendet.append, None, pause=0, alle=True, ausblenden={"q:1"})
+    assert len(gesendet) == 1 and z.gesendet_jetzt == 1
