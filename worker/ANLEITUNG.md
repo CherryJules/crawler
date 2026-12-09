@@ -49,6 +49,16 @@ https://wohnung-pfoertner.DEINNAME.workers.dev/einrichten?schluessel=DEIN-WEBHOO
 Es erscheint „✅ Fertig“. Schreib dem Bot jetzt `/status`: nach etwa einer Minute kommt die Antwort.
 In Telegram erscheint außerdem ein Menü (Taste `/`) mit allen Befehlen.
 
+## 4. Automatische Suche alle 15 Minuten
+
+GitHubs eigener Zeitplan lässt viele Läufe ausfallen. Der Pförtner stößt die Suche deshalb selbst an:
+
+1. Worker öffnen → **Settings → Trigger Events** (je nach Ansicht auch „Triggers“) → **Add → Cron Triggers**.
+2. Bei „Cron“ eintragen: `*/15 * * * *` → **Add/Deploy**.
+
+Ab jetzt startet alle 15 Minuten eine Suche. Klappt das Starten nicht (z. B. GitHub-Schlüssel abgelaufen),
+kommt einmal am Morgen eine Warnung in Telegram.
+
 ## Rückgängig machen
 
 Worker bei Cloudflare löschen und einmal diese Adresse öffnen (Token einsetzen):

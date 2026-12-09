@@ -98,3 +98,22 @@ test("einrichten prüft das Geheimwort und zeigt Telegrams Grund", async () => {
   r = await pfoertner.fetch(new Request("https://p.example/einrichten?schluessel=geheim"), env, ctx);
   assert.match(await r.text(), /bad webhook/);
 });
+
+const uhr = (iso) => ({ scheduledTime: Date.parse(iso), cron: "*/15 * * * *" });
+const sofort = { waitUntil() {} };
+
+test("Zeitplan startet eine normale Suche", async () => {
+  const a = mitFetch({ "api.github.com": 204 });
+  await pfoertner.scheduled(uhr("2026-12-09T13:15:00Z"), env, sofort);
+  assert.deepEqual(a.find((x) => x.url.includes("github")).body, { ref: "main", inputs: { befehl: "" } });
+  assert.equal(a.filter((x) => x.url.includes("sendMessage")).length, 0);
+});
+
+test("Zeitplan-Fehler meldet sich einmal am Morgen, sonst still", async () => {
+  let a = mitFetch({ "api.github.com": 401 });
+  await pfoertner.scheduled(uhr("2026-12-09T13:15:00Z"), env, sofort);
+  assert.equal(a.filter((x) => x.url.includes("sendMessage")).length, 0);
+  a = mitFetch({ "api.github.com": 401 });
+  await pfoertner.scheduled(uhr("2026-12-09T07:00:00Z"), env, sofort);
+  assert.match(a.find((x) => x.url.includes("sendMessage")).body.text, /401/);
+});

@@ -109,4 +109,17 @@ export default {
     if (pfad === "/telegram" && request.method === "POST") return nachricht(request, env);
     return new Response("Wohnungs-Crawler-Pförtner läuft.", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   },
+
+  // Cron Trigger (alle 15 Minuten): GitHubs eigener Zeitplan lässt viele Läufe ausfallen.
+  async scheduled(event, env) {
+    const start = await crawlerStarten(env, "");
+    if (start.ok) return;
+    console.error(`GitHub antwortet HTTP ${start.status}`);
+    // Nur einmal am Tag warnen (07:00–07:14 UTC), sonst käme alle 15 Minuten dieselbe Nachricht.
+    const zeit = new Date(event.scheduledTime);
+    if (zeit.getUTCHours() === 7 && zeit.getUTCMinutes() < 15) {
+      await sende(env, `⚠️ Die automatische Suche startet nicht (GitHub antwortet HTTP ${start.status}). ` +
+        "Ist der GitHub-Schlüssel abgelaufen?");
+    }
+  },
 };
