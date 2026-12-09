@@ -14,7 +14,7 @@ def _zahl(wert: float) -> str:
     return f"{wert:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".").rstrip("0").rstrip(",")
 
 
-def nachricht_formatieren(a: Angebot, hinweise: list[str]) -> str:
+def nachricht_formatieren(a: Angebot, hinweise: list[str], extras: list[str] | None = None) -> str:
     kopf = f"🏠 {a.quelle}"
     details = [f"{_zahl(a.zimmer)} Zimmer" if a.zimmer is not None else "",
                f"{_zahl(a.flaeche)} m²" if a.flaeche is not None else ""]
@@ -38,6 +38,8 @@ def nachricht_formatieren(a: Angebot, hinweise: list[str]) -> str:
         zeilen.append(" · ".join(preise))
     if a.anteile is not None:
         zeilen.append(f"Anteile: {_zahl(a.anteile)} €")
+    if extras:
+        zeilen.append(" · ".join(extras))
     if hinweise:
         zeilen.append("⚠️ " + " · ".join(hinweise))
     zeilen.append(a.url)

@@ -27,6 +27,32 @@ def _wbs_verlangt(text: str) -> bool:
     return False
 
 
+_TIER = r"\b(haus)?tier(e|haltung)\b"
+_TIERE_VERBOTEN = re.compile(
+    r"\bkeine (haus)?tiere\b|\bkeine katzen\b|"
+    + _TIER + r"[^.!\n]{0,25}?\b(nicht|nein|untersagt|ausgeschlossen|unerwünscht)\b")
+_TIERE_ERLAUBT = re.compile(
+    _TIER + r"[^.!\n]{0,25}?\b(erlaubt|gestattet|willkommen|möglich|ja\b|nach (absprache|vereinbarung|rücksprache))"
+    r"|\bkatzen (sind )?(erlaubt|gestattet|willkommen)")
+# Nur eindeutige Sätze: auf den Vermieter-Seiten steht "Stellplatz" fast immer im Menü.
+_STELLPLATZ = re.compile(
+    r"stellpl(atz|ätze)\s+(ist |sind )?(vorhanden|verfügbar|inklusive|kann|können|mietbar|anmietbar|optional|zur miete|gegen)"
+    r"|stellplatz:\s*(ja|vorhanden)"
+    r"|\b(inkl\.?|inklusive|mit|zzgl\.?|zuzüglich|plus)\s+(eigenem |eigener |einem |einer )?"
+    r"(tiefgaragen|außen|pkw-?|garagen)?(stellplatz|garage|tiefgarage|carport)")
+
+
+def extras(a: Angebot) -> list[str]:
+    """Pluspunkte für die Nachricht (sortieren nichts aus)."""
+    text = f"{a.titel} {a.text}".lower()
+    liste = []
+    if _TIERE_ERLAUBT.search(text) and not _TIERE_VERBOTEN.search(text):
+        liste.append("🐾 Haustiere erlaubt")
+    if _STELLPLATZ.search(text) and not re.search(r"\bkein(en)? stellplatz", text):
+        liste.append("🚗 Stellplatz möglich")
+    return liste
+
+
 def vorfilter(a: Angebot) -> bool:
     """Prüft nur, was schon in der Liste steht. True = Detailseite lohnt sich."""
     titel = a.titel.lower()
@@ -54,6 +80,8 @@ def endfilter(a: Angebot) -> bool:
         return False
     alles = f"{a.titel} {a.text}".lower()
     if _wbs_verlangt(alles):
+        return False
+    if _TIERE_VERBOTEN.search(alles):
         return False
     if a.bruttokalt is not None and a.bruttokalt > MAX_BRUTTOKALT:
         return False
