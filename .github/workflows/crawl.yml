@@ -2,7 +2,7 @@ name: Wohnungen prüfen
 
 on:
   schedule:
-    - cron: "*/15 * * * *"   # alle 15 Minuten (bei privatem Repo auf "*/30 * * * *" zurückstellen)
+    - cron: "7,22,37,52 * * * *"   # alle 15 Minuten, nicht zur vollen Viertelstunde (dann ist GitHub überlastet und lässt Läufe aus)
   workflow_dispatch: {}
 
 permissions:
