@@ -211,6 +211,14 @@ def test_alle_schickt_bekannte_passende_nochmal():
     assert z.gesendet_jetzt == 1 and len(z.treffer_zeiten) == 1           # Wochenzähler nicht doppelt
 
 
+def test_alle_schickt_anzeige_aus_mehreren_mails_nur_einmal():
+    q = FakeQuelle("Q", [angebot("q:1"), angebot("q:1")])   # dieselbe Anzeige in zwei Alarm-Mails
+    z, _ = starte([q], leer())
+    gesendet = []
+    lauf([q], z, gesendet.append, None, pause=0, alle=True)
+    assert len(gesendet) == 1
+
+
 def test_alle_kein_doppelt_hinweis_fuer_sich_selbst():
     q = FakeQuelle("Q", [angebot("q:1", adresse="Moislinger Allee 12, 23558 Lübeck", flaeche=72)])
     z, _ = starte([q], leer())

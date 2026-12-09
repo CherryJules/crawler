@@ -67,6 +67,7 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
     ausblenden: per 👎 als unpassend markierte Wohnungen, die /alle nicht nochmal schickt.
     knoepfe(id): Telegram-Knöpfe unter der Wohnungsnachricht (nicht unter Anfrage oder Doppelt-Hinweis)."""
     zustand.gesendet_jetzt = 0
+    diesmal: set[str] = set()  # dieselbe Anzeige steckt oft in mehreren Alarm-Mails
     for quelle in quellen:
         try:
             angebote = _quelle_pruefen(quelle, zustand, sende, session)
@@ -74,6 +75,9 @@ def lauf(quellen, zustand: Zustand, sende: Callable[[str], None], session, pause
             print(f"Warnung für {quelle.NAME} nicht gesendet: {fehler}", file=sys.stderr)
             continue
         for angebot in angebote:
+            if angebot.id in diesmal:
+                continue
+            diesmal.add(angebot.id)
             bekannt = angebot.id in zustand.gesehen
             if bekannt and (not alle or angebot.id in ausblenden):
                 continue
