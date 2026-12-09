@@ -129,3 +129,24 @@ def test_senden_mit_knoepfen(monkeypatch):
     assert gesendet["reply_markup"] == {"inline_keyboard": []}
     t.senden("x", "tok", "1")
     assert "reply_markup" not in gesendet
+
+
+def test_knoepfe_farben():
+    from crawler.telegram import knoepfe
+    assert [b.get("style") for b in knoepfe("q:1")["inline_keyboard"][0]] == ["success", "primary", "danger"]
+
+
+def test_senden_ohne_knoepfe_wenn_telegram_sie_ablehnt(monkeypatch):
+    import crawler.telegram as t
+    aufrufe = []
+
+    class Antwort:
+        def __init__(self, ok): self.ok, self.status_code = ok, 200 if ok else 400
+        def json(self): return {"ok": self.ok}
+
+    def post(url, json, timeout):
+        aufrufe.append(dict(json))
+        return Antwort("reply_markup" not in json)
+    monkeypatch.setattr(t.requests, "post", post)
+    t.senden("x", "tok", "1", knoepfe={"inline_keyboard": []})
+    assert len(aufrufe) == 2 and "reply_markup" not in aufrufe[1]

@@ -202,3 +202,10 @@ test("einrichten fordert auch Knopf-Klicks an", async () => {
   await pfoertner.fetch(new Request("https://p.example/einrichten?schluessel=geheim"), env, ctx);
   assert.deepEqual(a.find((x) => x.url.includes("setWebhook")).body.allowed_updates, ["message", "callback_query"]);
 });
+
+test("Knöpfe sind eingefärbt, Zurück bleibt grau", async () => {
+  const a = mitFetch({ "api.github.com": 204 });
+  await pfoertner.fetch(klick("a|trave:642"), env, ctx);
+  const knoepfe = a.find((x) => x.url.includes("editMessageText")).body.reply_markup.inline_keyboard.flat();
+  assert.deepEqual(knoepfe.map((k) => k.style), ["primary", "danger", undefined]);
+});

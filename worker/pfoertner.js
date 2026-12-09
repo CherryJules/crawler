@@ -53,9 +53,9 @@ async function crawlerStarten(env, befehl) {
 
 const MARKIEREN = "markieren.yml";
 const AKTIONEN = {
-  a: { name: "angefragt", knopf: "✅ Angefragt", status: "✅ Angefragt" },
-  b: { name: "besichtigung", knopf: "📅 Termin", status: "📅 Besichtigung" },
-  n: { name: "passt_nicht", knopf: "👎 Nein", status: "👎 Passt nicht" },
+  a: { name: "angefragt", knopf: "✅ Angefragt", farbe: "success", status: "✅ Angefragt" },
+  b: { name: "besichtigung", knopf: "📅 Termin", farbe: "primary", status: "📅 Besichtigung" },
+  n: { name: "passt_nicht", knopf: "👎 Nein", farbe: "danger", status: "👎 Passt nicht" },
   z: { name: "zurueck", knopf: "↩️ Zurück" },
 };
 const STATUSZEILE = /^(✅ Angefragt|📅 Besichtigung|👎 Passt nicht) – .*\n/;
@@ -63,7 +63,9 @@ const STATUSZEILE = /^(✅ Angefragt|📅 Besichtigung|👎 Passt nicht) – .*\
 const html = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function tastatur(code, id) {
-  const knopf = (c) => ({ text: AKTIONEN[c].knopf, callback_data: `${c}|${id}` });
+  // Farben (Bot API 9.4): ältere Telegram-Apps zeigen die Knöpfe einfach grau.
+  const knopf = (c) => ({ text: AKTIONEN[c].knopf, callback_data: `${c}|${id}`,
+    ...(AKTIONEN[c].farbe && { style: AKTIONEN[c].farbe }) });
   if (code === "z") return { inline_keyboard: [["a", "b", "n"].map(knopf)] };
   if (code === "n") return { inline_keyboard: [[knopf("z")]] };
   return { inline_keyboard: [["a", "b", "n"].filter((c) => c !== code).map(knopf).concat(knopf("z"))] };

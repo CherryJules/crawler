@@ -63,9 +63,9 @@ def knoepfe(angebot_id: str) -> dict | None:
     Telegram erlaubt höchstens 64 Bytes pro Knopf-Daten."""
     if len(f"n|{angebot_id}".encode()) > 64:
         return None
-    return {"inline_keyboard": [[{"text": "✅ Angefragt", "callback_data": f"a|{angebot_id}"},
-                                 {"text": "📅 Termin", "callback_data": f"b|{angebot_id}"},
-                                 {"text": "👎 Nein", "callback_data": f"n|{angebot_id}"}]]}
+    return {"inline_keyboard": [[{"text": "✅ Angefragt", "callback_data": f"a|{angebot_id}", "style": "success"},
+                                 {"text": "📅 Termin", "callback_data": f"b|{angebot_id}", "style": "primary"},
+                                 {"text": "👎 Nein", "callback_data": f"n|{angebot_id}", "style": "danger"}]]}
 
 
 def senden(text: str, token: str, chat_id: str, jetzt: datetime | None = None,
@@ -76,6 +76,9 @@ def senden(text: str, token: str, chat_id: str, jetzt: datetime | None = None,
     if knoepfe:
         daten["reply_markup"] = knoepfe
     antwort = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json=daten, timeout=20)
+    if knoepfe and antwort.status_code == 400:  # Knöpfe abgelehnt: die Wohnung ist wichtiger als die Knöpfe
+        daten.pop("reply_markup")
+        antwort = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json=daten, timeout=20)
     if not antwort.ok or not antwort.json().get("ok"):
         raise RuntimeError(f"Telegram antwortet mit HTTP {antwort.status_code}")
 
