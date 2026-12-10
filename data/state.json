@@ -194,9 +194,11 @@
     "wz:92584"
   ],
   "fehler": {
-    "Portal-Mails": 1
+    "Portal-Mails": 2
   },
-  "gewarnt": [],
+  "gewarnt": [
+    "Portal-Mails"
+  ],
   "zuletzt_aktiv": "2026-12-10",
   "treffer_zeiten": [
     "2026-12-09T21:01:16+00:00",
