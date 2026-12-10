@@ -188,12 +188,8 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {
-    "Wentzel Dr.": 2
-  },
-  "gewarnt": [
-    "Wentzel Dr."
-  ],
+  "fehler": {},
+  "gewarnt": [],
   "zuletzt_aktiv": "2026-12-10",
   "treffer_zeiten": [
     "2026-12-09T21:01:16+00:00",
