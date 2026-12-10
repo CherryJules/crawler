@@ -102,6 +102,7 @@
     "nl:schone-3-zimmer-wohnung-mit-platz-zum-wohlfuhlen",
     "nl:tolle-dreizimmerwohnung-im-erdgeschoss-mit-balkon-und-dusche-1178175",
     "nl:tolle-familienwohnung-mit-balkon-und-vollbad",
+    "nl:tolle-singlewohnung-mit-balkon",
     "nl:top-modernisierte-zweizimmerwohnung-mit-balkon",
     "nl:wohnen-im-grevesmuhlen-2-zimmer-wohnung",
     "nl:wohnung-mit-potenzial-gestalten-sie-ihr-neues-zuhause",
@@ -184,10 +185,7 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {
-    "TRAVE": 1,
-    "Wentzel Dr.": 1
-  },
+  "fehler": {},
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-10",
   "treffer_zeiten": [
