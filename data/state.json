@@ -94,6 +94,7 @@
     "nl:grun-und-zentral",
     "nl:helle-2-zimmer-in-wittenburg",
     "nl:helle-2-zimmer-in-wittenburg-1178162",
+    "nl:hier-werden-sie-sich-wohlfuhlen",
     "nl:klein-aber-fein",
     "nl:lichtdurchflutete-wohnung-in-hagenow",
     "nl:modernisierte-wohnung-mit-balkon-1177988",
@@ -140,6 +141,7 @@
     "sh:74975",
     "sh:76337",
     "sh:76340",
+    "sh:77178",
     "sh:77424",
     "sh:78613",
     "sh:79457",
@@ -185,7 +187,9 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {},
+  "fehler": {
+    "Portal-Mails": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-10",
   "treffer_zeiten": [
