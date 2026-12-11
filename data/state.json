@@ -118,6 +118,7 @@
     "sh:16633",
     "sh:1813",
     "sh:29815",
+    "sh:29848",
     "sh:364",
     "sh:41634",
     "sh:43993",
@@ -197,7 +198,9 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {},
+  "fehler": {
+    "Portal-Mails": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-11",
   "treffer_zeiten": [
