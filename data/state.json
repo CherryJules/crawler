@@ -94,6 +94,7 @@
     "nl:3-zimmer-wohnung-mit-balkon-in-hagenow-1178159",
     "nl:3-zimmer-wohnung-mit-raum-fur-ihre-ideen",
     "nl:ankommen-und-wohlfuhlen-gemutliche-2-5-zimmer-wohnung-in-hagenow",
+    "nl:exklusive-neubauwohnung-mit-herrlichem-weitblick",
     "nl:gemutliche-dachgeschoss-wohnung",
     "nl:gemutliche-wohnung-ihr-neues-zuhause-in-hagenow",
     "nl:geraumige-wohnung-mit-blick-zum-hafen-1178168",
@@ -118,6 +119,7 @@
     "nl:wohnung-mit-potenzial-gestalten-sie-ihr-neues-zuhause",
     "sh:16633",
     "sh:1813",
+    "sh:24839",
     "sh:29815",
     "sh:29848",
     "sh:364",
@@ -200,7 +202,9 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {},
+  "fehler": {
+    "Lübecker Bauverein": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-11",
   "treffer_zeiten": [
