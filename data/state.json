@@ -120,6 +120,7 @@
     "sh:16633",
     "sh:1813",
     "sh:24839",
+    "sh:26917",
     "sh:29815",
     "sh:29848",
     "sh:364",
@@ -202,9 +203,7 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {
-    "Lübecker Bauverein": 1
-  },
+  "fehler": {},
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-11",
   "treffer_zeiten": [
