@@ -205,7 +205,9 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {},
+  "fehler": {
+    "TRAVE": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-12",
   "treffer_zeiten": [
