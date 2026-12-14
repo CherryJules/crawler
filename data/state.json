@@ -86,6 +86,7 @@
     "lbv:3-zimmer-wohnung-im-2-og",
     "lbv:3-zimmer-wohnung-im-2-og-2",
     "lbv:3-zimmer-wohnung-im-2-og-3",
+    "lbv:3-zimmer-wohnung-im-2-og-4",
     "lbv:3-zimmer-wohnung-im-erdgeschoss",
     "lbv:rollstuhlgerechte-2-zimmer-wohnung-im-eg",
     "mail:17b8b2eb9db17614",
@@ -215,7 +216,9 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {},
+  "fehler": {
+    "Wentzel Dr.": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-14",
   "treffer_zeiten": [
