@@ -106,6 +106,7 @@
     "nl:exklusive-neubauwohnung-mit-herrlichem-weitblick",
     "nl:gemutliche-dachgeschoss-wohnung",
     "nl:gemutliche-wohnung-ihr-neues-zuhause-in-hagenow",
+    "nl:gemutliches-zuhause-in-kaufhofnahe",
     "nl:geraumige-wohnung-mit-blick-zum-hafen-1178168",
     "nl:grun-und-zentral",
     "nl:gultiger-wohnberechtigungsschein-erforderlich",
@@ -223,7 +224,10 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {},
+  "fehler": {
+    "Semmelhaack": 1,
+    "Wentzel Dr.": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-16",
   "treffer_zeiten": [
