@@ -91,6 +91,7 @@
     "lbv:3-zimmer-wohnung-im-erdgeschoss",
     "lbv:rollstuhlgerechte-2-zimmer-wohnung-im-eg",
     "mail:17b8b2eb9db17614",
+    "mail:1a55bb4fbbae5b11",
     "mail:316d1d4666d878d8",
     "mail:45e7e389bb157976",
     "mail:4bac9121ddf4cc27",
@@ -100,6 +101,7 @@
     "mail:bcbf131cbcba285d",
     "mail:d0e81572d99988cb",
     "nl:2-5-zimmerwohnung-in-ratzeburg-mit-balkon",
+    "nl:2-zimmer-wohnung-mit-balkon",
     "nl:2-zimmer-wohnung-mit-balkon-im-holsatenring",
     "nl:3-zimmer-wohnung-mit-balkon-in-hagenow-1178159",
     "nl:3-zimmer-wohnung-mit-raum-fur-ihre-ideen",
@@ -119,6 +121,8 @@
     "nl:hier-werden-sie-sich-wohlfuhlen",
     "nl:klein-aber-fein",
     "nl:lichtdurchflutete-wohnung-in-hagenow",
+    "nl:modern-wohnen-im-frisch-sanierten-gebaude-1178197",
+    "nl:modern-wohnen-in-frisch-saniertem-gebaude",
     "nl:modernisierte-3-zimmerwohnung-im-erdgeschoss",
     "nl:modernisierte-wohnung-mit-balkon-1177988",
     "nl:penthouse-im-grunen-brandenbaum",
@@ -231,9 +235,7 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {
-    "Wentzel Dr.": 1
-  },
+  "fehler": {},
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-16",
   "treffer_zeiten": [
@@ -247,7 +249,8 @@
     "2026-12-13T16:01:39+00:00",
     "2026-12-14T07:16:09+00:00",
     "2026-12-14T08:16:02+00:00",
-    "2026-12-15T07:46:16+00:00"
+    "2026-12-15T07:46:16+00:00",
+    "2026-12-16T13:16:21+00:00"
   ],
   "letzte_wochenmeldung": "2026-12-13",
   "adressen": {
