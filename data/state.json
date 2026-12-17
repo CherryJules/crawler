@@ -88,6 +88,7 @@
     "lbv:2-zimmer-wohnung-im-1-og",
     "lbv:2-zimmer-wohnung-im-2-og",
     "lbv:2-zimmer-wohnung-im-2-og-2",
+    "lbv:3-zimmer-wohnung-im-1-og",
     "lbv:3-zimmer-wohnung-im-2-og",
     "lbv:3-zimmer-wohnung-im-2-og-2",
     "lbv:3-zimmer-wohnung-im-2-og-3",
@@ -251,7 +252,9 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {},
+  "fehler": {
+    "Wentzel Dr.": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-17",
   "treffer_zeiten": [
