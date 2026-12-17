@@ -129,6 +129,7 @@
     "nl:modern-wohnen-im-frisch-sanierten-gebaude-1178197",
     "nl:modern-wohnen-in-frisch-saniertem-gebaude",
     "nl:modernisierte-3-zimmerwohnung-im-erdgeschoss",
+    "nl:modernisierte-3-zimmerwohnung-im-erdgeschoss-1178194",
     "nl:modernisierte-wohnung-mit-balkon-1177988",
     "nl:penthouse-im-grunen-brandenbaum",
     "nl:platz-zum-wohlfuhlen",
@@ -143,6 +144,7 @@
     "nl:top-modernisierte-zweizimmerwohnung-mit-balkon-1178176",
     "nl:wohnen-im-grevesmuhlen-2-zimmer-wohnung",
     "nl:wohnung-mit-potenzial-gestalten-sie-ihr-neues-zuhause",
+    "nl:zentral-gemutlich-und-gut-geschnitten",
     "sh:16633",
     "sh:1813",
     "sh:24839",
@@ -247,9 +249,7 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {
-    "Wentzel Dr.": 1
-  },
+  "fehler": {},
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-17",
   "treffer_zeiten": [
