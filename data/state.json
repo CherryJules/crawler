@@ -253,9 +253,12 @@
     "wz:92584"
   ],
   "fehler": {
-    "Wentzel Dr.": 1
+    "NEUE LÜBECKER": 1,
+    "Wentzel Dr.": 2
   },
-  "gewarnt": [],
+  "gewarnt": [
+    "Wentzel Dr."
+  ],
   "zuletzt_aktiv": "2026-12-17",
   "treffer_zeiten": [
     "2026-12-09T21:01:16+00:00",
