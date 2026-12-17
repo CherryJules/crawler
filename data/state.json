@@ -102,6 +102,7 @@
     "mail:9006ca45b0f12607",
     "mail:bcbf131cbcba285d",
     "mail:d0e81572d99988cb",
+    "mail:fce7de8c475a26a0",
     "nl:2-5-zimmerwohnung-in-ratzeburg-mit-balkon",
     "nl:2-zimmer-wohnung-mit-balkon",
     "nl:2-zimmer-wohnung-mit-balkon-im-holsatenring",
@@ -242,7 +243,10 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {},
+  "fehler": {
+    "Bergerhoff Immobilien": 1,
+    "Wentzel Dr.": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-17",
   "treffer_zeiten": [
@@ -258,7 +262,8 @@
     "2026-12-14T08:16:02+00:00",
     "2026-12-15T07:46:16+00:00",
     "2026-12-16T13:16:21+00:00",
-    "2026-12-17T09:31:12+00:00"
+    "2026-12-17T09:31:12+00:00",
+    "2026-12-17T10:16:23+00:00"
   ],
   "letzte_wochenmeldung": "2026-12-13",
   "adressen": {
