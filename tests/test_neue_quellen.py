@@ -55,6 +55,40 @@ def test_wentzel_layout():
         wentzel.liste_parsen({"code": "rest_no_route"})
 
 
+class _Antwort:
+    def __init__(self, text, typ):
+        self.text, self.status_code, self.headers = text, 200, {"content-type": typ}
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return json.loads(self.text)
+
+
+class _Sitzung:
+    def __init__(self, *antworten):
+        self.antworten = list(antworten)
+
+    def get(self, *a, **kw):
+        return self.antworten.pop(0)
+
+
+_HTML = _Antwort("<html>Bitte warten …</html>", "text/html")
+
+
+def test_wentzel_versucht_es_nach_kurzem_aussetzer_nochmal(monkeypatch):
+    monkeypatch.setattr(wentzel, "WARTEN", 0)
+    sitzung = _Sitzung(_HTML, _Antwort(fixture("wentzel.json"), "application/json"))
+    assert len(wentzel.abrufen(sitzung)) == 5
+
+
+def test_wentzel_kein_json_nennt_was_stattdessen_kam(monkeypatch):
+    monkeypatch.setattr(wentzel, "WARTEN", 0)
+    with pytest.raises(LayoutFehler, match="text/html.*Bitte warten"):
+        wentzel.abrufen(_Sitzung(_HTML, _HTML))
+
+
 # --- Semmelhaack ---------------------------------------------------------------
 def test_semmelhaack_liste():
     a = semmelhaack.liste_parsen(fixture("semmelhaack.html"))
