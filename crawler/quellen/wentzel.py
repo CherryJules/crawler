@@ -1,7 +1,6 @@
 """Wentzel Dr. (Hausverwaltung mit Lübecker Büro), WordPress-API."""
 import html as html_lib
 import re
-import time
 from dataclasses import replace
 
 from bs4 import BeautifulSoup
@@ -13,7 +12,9 @@ NAME = "Wentzel Dr."
 LISTE_URL = "https://wentzel-dr.de/wp-json/wp/v2/immobilie?search=L%C3%BCbeck&per_page=100"
 PFLICHT_KLASSEN = ("immobilie_marketing_type-miete", "immobilie_status-verfuegbar",
                    "immobilie_use_type-wohnen", "immobilie_location-luebeck")
-WARTEN = 10  # Sekunden vor dem zweiten Versuch
+# Die Seite zeigt Servern (wie denen von GitHub) zeitweise eine Bot-Prüfseite statt der Liste.
+# Die wird nicht umgangen; gewarnt wird erst, wenn es länger als ~3 Stunden (12 Läufe) dauert.
+WARN_AB = 12
 
 
 def liste_parsen(daten) -> list[Angebot]:
@@ -56,19 +57,14 @@ def details_parsen(a: Angebot, html: str) -> Angebot:
 
 
 def abrufen(session) -> list[Angebot]:
-    """Die API liefert gelegentlich kurz etwas anderes als JSON; dann einmal kurz warten und neu fragen."""
-    for versuch in range(2):
-        antwort = session.get(LISTE_URL, headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT)
-        antwort.raise_for_status()
-        try:
-            daten = antwort.json()
-        except ValueError:
-            if versuch == 0:
-                time.sleep(WARTEN)
-                continue
-            raise LayoutFehler(f"WordPress-API liefert kein JSON ({antwort.headers.get('content-type')}): "
-                               f"{sauber(antwort.text[:200])}") from None
-        return liste_parsen(daten)
+    antwort = session.get(LISTE_URL, headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT)
+    antwort.raise_for_status()
+    try:
+        daten = antwort.json()
+    except ValueError:
+        raise LayoutFehler(f"WordPress-API liefert kein JSON ({antwort.headers.get('content-type')}): "
+                           f"{sauber(antwort.text[:200])}") from None
+    return liste_parsen(daten)
 
 
 def details_abrufen(session, a: Angebot) -> Angebot:

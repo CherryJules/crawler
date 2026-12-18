@@ -44,8 +44,9 @@ def _quelle_pruefen(quelle, zustand: Zustand, sende, session) -> list:
     except Exception as fehler:  # jede Störung einer Quelle darf die anderen nicht aufhalten
         zustand.fehler[name] = zustand.fehler.get(name, 0) + 1
         print(f"{name}: {type(fehler).__name__}: {fehler}", file=sys.stderr)
-        if zustand.fehler[name] >= WARN_AB and name not in zustand.gewarnt:
-            sende(f"⚠️ Crawler: Quelle {name} funktioniert seit {WARN_AB} Läufen nicht "
+        warn_ab = getattr(quelle, "WARN_AB", WARN_AB)  # eine Quelle mit häufigen Aussetzern darf später warnen
+        if zustand.fehler[name] >= warn_ab and name not in zustand.gewarnt:
+            sende(f"⚠️ Crawler: Quelle {name} funktioniert seit {warn_ab} Läufen nicht "
                   f"({type(fehler).__name__}). Bitte prüfen.")
             zustand.gewarnt.add(name)
         return []

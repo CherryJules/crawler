@@ -77,16 +77,17 @@ class _Sitzung:
 _HTML = _Antwort("<html>Bitte warten …</html>", "text/html")
 
 
-def test_wentzel_versucht_es_nach_kurzem_aussetzer_nochmal(monkeypatch):
-    monkeypatch.setattr(wentzel, "WARTEN", 0)
-    sitzung = _Sitzung(_HTML, _Antwort(fixture("wentzel.json"), "application/json"))
-    assert len(wentzel.abrufen(sitzung)) == 5
+def test_wentzel_abrufen():
+    assert len(wentzel.abrufen(_Sitzung(_Antwort(fixture("wentzel.json"), "application/json")))) == 5
 
 
-def test_wentzel_kein_json_nennt_was_stattdessen_kam(monkeypatch):
-    monkeypatch.setattr(wentzel, "WARTEN", 0)
+def test_wentzel_kein_json_nennt_was_stattdessen_kam():
     with pytest.raises(LayoutFehler, match="text/html.*Bitte warten"):
-        wentzel.abrufen(_Sitzung(_HTML, _HTML))
+        wentzel.abrufen(_Sitzung(_HTML))
+
+
+def test_wentzel_warnt_erst_nach_drei_stunden():
+    assert wentzel.WARN_AB == 12
 
 
 # --- Semmelhaack ---------------------------------------------------------------
