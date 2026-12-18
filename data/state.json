@@ -253,10 +253,11 @@
     "wz:92584"
   ],
   "fehler": {
-    "Bergerhoff Immobilien": 1,
-    "Wentzel Dr.": 1
+    "Wentzel Dr.": 2
   },
-  "gewarnt": [],
+  "gewarnt": [
+    "Wentzel Dr."
+  ],
   "zuletzt_aktiv": "2026-12-18",
   "treffer_zeiten": [
     "2026-12-10T11:01:22+00:00",
