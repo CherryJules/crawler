@@ -253,12 +253,10 @@
     "wz:92584"
   ],
   "fehler": {
-    "Bergerhoff Immobilien": 3,
-    "Wentzel Dr.": 3
+    "NEUE LÜBECKER": 1,
+    "TRAVE": 1
   },
-  "gewarnt": [
-    "Bergerhoff Immobilien"
-  ],
+  "gewarnt": [],
   "zuletzt_aktiv": "2026-12-20",
   "treffer_zeiten": [
     "2026-12-12T00:34:07+00:00",
