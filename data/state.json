@@ -252,12 +252,8 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {
-    "Semmelhaack": 2
-  },
-  "gewarnt": [
-    "Semmelhaack"
-  ],
+  "fehler": {},
+  "gewarnt": [],
   "zuletzt_aktiv": "2026-12-20",
   "treffer_zeiten": [
     "2026-12-12T00:34:07+00:00",
