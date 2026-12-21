@@ -254,12 +254,9 @@
     "wz:92584"
   ],
   "fehler": {
-    "Bergerhoff Immobilien": 2,
-    "Wentzel Dr.": 2
+    "Semmelhaack": 1
   },
-  "gewarnt": [
-    "Bergerhoff Immobilien"
-  ],
+  "gewarnt": [],
   "zuletzt_aktiv": "2026-12-21",
   "treffer_zeiten": [
     "2026-12-13T16:01:39+00:00",
