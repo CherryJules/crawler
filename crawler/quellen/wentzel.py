@@ -13,8 +13,7 @@ LISTE_URL = "https://wentzel-dr.de/wp-json/wp/v2/immobilie?search=L%C3%BCbeck&pe
 PFLICHT_KLASSEN = ("immobilie_marketing_type-miete", "immobilie_status-verfuegbar",
                    "immobilie_use_type-wohnen", "immobilie_location-luebeck")
 # Die Seite zeigt Servern (wie denen von GitHub) zeitweise eine Bot-Prüfseite statt der Liste.
-# Die wird nicht umgangen; gewarnt wird erst, wenn es länger als ~3 Stunden (12 Läufe) dauert.
-WARN_AB = 12
+# Die wird nicht umgangen; der nächste Lauf versucht es wieder.
 
 
 def liste_parsen(daten) -> list[Angebot]:

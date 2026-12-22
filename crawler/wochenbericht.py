@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 from crawler.state import Zustand
 
-WARN_AB = 2  # wie in main.py: erst ab zwei Fehlschlägen in Folge
+WARN_AB = 12  # Fehlschläge in Folge, ~3 Stunden: kurze Aussetzer der Webseiten sind normal
 
 STUNDE_UTC = 17  # 18 Uhr (Winter) bzw. 19 Uhr (Sommer) deutscher Zeit
 

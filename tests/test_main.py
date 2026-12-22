@@ -77,27 +77,21 @@ def test_quelle_kaputt_andere_laufen():
     assert len(s) == 1 and "b:1" in z.gesehen and z.fehler["A"] == 1
 
 
-def test_warnung_nach_zwei_fehlern():
+def test_warnung_erst_nach_zwoelf_fehlern():
     q = FakeQuelle("A", fehler=TimeoutError("x"))
-    z, s1 = starte([q], leer())
-    z, s2 = starte([q], z)
-    z, s3 = starte([q], z)
-    assert s1 == [] and len(s2) == 1 and "A" in s2[0] and "TimeoutError" in s2[0] and s3 == []
-
-
-def test_quelle_kann_spaeter_warnen():
-    q = FakeQuelle("A", fehler=TimeoutError("x"))
-    q.WARN_AB = 3
-    z, s1 = starte([q], leer())
-    z, s2 = starte([q], z)
-    z, s3 = starte([q], z)
-    assert s1 == s2 == [] and len(s3) == 1 and "seit 3 Läufen" in s3[0]
+    z, gesendet = leer(), []
+    for _ in range(13):
+        z, s = starte([q], z)
+        gesendet.append(s)
+    assert gesendet[:11] == [[]] * 11 and gesendet[12] == []
+    assert len(gesendet[11]) == 1 and "A" in gesendet[11][0] and "TimeoutError" in gesendet[11][0]
 
 
 def test_entwarnung():
     q = FakeQuelle("A", fehler=TimeoutError("x"))
-    z, _ = starte([q], leer())
-    z, _ = starte([q], z)
+    z = leer()
+    for _ in range(12):
+        z, _ = starte([q], z)
     q.fehler = None
     z, s = starte([q], z)
     assert s == ["✅ Crawler: Quelle A läuft wieder."] and z.fehler.get("A", 0) == 0 and "A" not in z.gewarnt

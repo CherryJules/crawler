@@ -28,7 +28,7 @@ def test_bericht_alles_gut():
 
 
 def test_bericht_mit_treffer_und_fehler():
-    z = Zustand(set(), {"VBL": 3}, {"VBL"}, "", False, treffer_zeiten=[_JETZT] * 1)
+    z = Zustand(set(), {"VBL": 12}, {"VBL"}, "", False, treffer_zeiten=[_JETZT] * 1)
     t = bericht(z, ["TRAVE", "VBL"])
     assert "1 neue passende Wohnung" in t and "Wohnungen" not in t.split("\n")[1]
     assert "VBL ⚠️" in t

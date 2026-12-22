@@ -86,10 +86,6 @@ def test_wentzel_kein_json_nennt_was_stattdessen_kam():
         wentzel.abrufen(_Sitzung(_HTML))
 
 
-def test_wentzel_warnt_erst_nach_drei_stunden():
-    assert wentzel.WARN_AB == 12
-
-
 # --- Semmelhaack ---------------------------------------------------------------
 def test_semmelhaack_liste():
     a = semmelhaack.liste_parsen(fixture("semmelhaack.html"))

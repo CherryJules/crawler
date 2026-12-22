@@ -15,11 +15,10 @@ from crawler.quellen import alle_quellen
 from crawler.state import Zustand, ZustandKaputt, laden, speichern
 from crawler.befehle import abschluss, pfoertner_befehl, verarbeiten
 from crawler.telegram import anfrage_text, knoepfe, nachricht_formatieren, nachrichten_holen, senden
-from crawler.wochenbericht import bericht, faellig
+from crawler.wochenbericht import WARN_AB, bericht, faellig
 
 STATE_PFAD = Path("data/state.json")
 KAPUTT_PFAD = Path("data/state.kaputt.json")
-WARN_AB = 2
 
 
 def schluessel(a) -> str | None:
@@ -44,9 +43,8 @@ def _quelle_pruefen(quelle, zustand: Zustand, sende, session) -> list:
     except Exception as fehler:  # jede Störung einer Quelle darf die anderen nicht aufhalten
         zustand.fehler[name] = zustand.fehler.get(name, 0) + 1
         print(f"{name}: {type(fehler).__name__}: {fehler}", file=sys.stderr)
-        warn_ab = getattr(quelle, "WARN_AB", WARN_AB)  # eine Quelle mit häufigen Aussetzern darf später warnen
-        if zustand.fehler[name] >= warn_ab and name not in zustand.gewarnt:
-            sende(f"⚠️ Crawler: Quelle {name} funktioniert seit {warn_ab} Läufen nicht "
+        if zustand.fehler[name] >= WARN_AB and name not in zustand.gewarnt:
+            sende(f"⚠️ Crawler: Quelle {name} funktioniert seit {WARN_AB} Läufen nicht "
                   f"({type(fehler).__name__}). Bitte prüfen.")
             zustand.gewarnt.add(name)
         return []
