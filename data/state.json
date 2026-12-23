@@ -216,6 +216,7 @@
     "sh:79604",
     "sh:79621",
     "sh:79645",
+    "sh:79654",
     "sh:79659",
     "sh:79680",
     "sh:79930",
@@ -256,7 +257,10 @@
     "wz:87461",
     "wz:92584"
   ],
-  "fehler": {},
+  "fehler": {
+    "Bergerhoff Immobilien": 1,
+    "Wentzel Dr.": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-23",
   "treffer_zeiten": [
