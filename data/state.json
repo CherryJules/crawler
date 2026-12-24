@@ -262,7 +262,9 @@
     "wz:97330",
     "wz:97339"
   ],
-  "fehler": {},
+  "fehler": {
+    "Wentzel Dr.": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-24",
   "treffer_zeiten": [
