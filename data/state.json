@@ -262,7 +262,9 @@
     "wz:97330",
     "wz:97339"
   ],
-  "fehler": {},
+  "fehler": {
+    "Portal-Mails": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-26",
   "treffer_zeiten": [
