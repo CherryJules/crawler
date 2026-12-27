@@ -264,7 +264,9 @@
     "wz:97330",
     "wz:97339"
   ],
-  "fehler": {},
+  "fehler": {
+    "Semmelhaack": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-27",
   "treffer_zeiten": [
