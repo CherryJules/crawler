@@ -264,7 +264,10 @@
     "wz:97330",
     "wz:97339"
   ],
-  "fehler": {},
+  "fehler": {
+    "NEUE LÜBECKER": 1,
+    "TRAVE": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-27",
   "treffer_zeiten": [
