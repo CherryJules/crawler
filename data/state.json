@@ -264,7 +264,10 @@
     "wz:97330",
     "wz:97339"
   ],
-  "fehler": {},
+  "fehler": {
+    "Bergerhoff Immobilien": 1,
+    "Wentzel Dr.": 1
+  },
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-27",
   "treffer_zeiten": [
@@ -272,7 +275,7 @@
     "2026-12-27T09:46:09+00:00",
     "2026-12-27T13:16:06+00:00"
   ],
-  "letzte_wochenmeldung": "2026-12-20",
+  "letzte_wochenmeldung": "2026-12-27",
   "adressen": {
     "friedrichstr31|74": "lbv:3-zimmer-wohnung-im-2-og-3",
     "marlistr106|72": "bh:155"
