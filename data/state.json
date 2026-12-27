@@ -87,6 +87,7 @@
     "is24:400310822",
     "is24:400363668",
     "is24:400438822",
+    "is24:400584503",
     "is24:62048334",
     "lbv:2-zimmer-wohnung-im-1-og",
     "lbv:2-zimmer-wohnung-im-2-og",
@@ -266,7 +267,8 @@
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-27",
   "treffer_zeiten": [
-    "2026-12-23T09:46:22+00:00"
+    "2026-12-23T09:46:22+00:00",
+    "2026-12-27T09:46:09+00:00"
   ],
   "letzte_wochenmeldung": "2026-12-20",
   "adressen": {
