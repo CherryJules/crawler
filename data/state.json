@@ -119,6 +119,7 @@
     "nl:altstadtflair-inklusive-charmante-2-zimmer-wohnung-auf-zeit",
     "nl:ankommen-und-wohlfuhlen-gemutliche-2-5-zimmer-wohnung-in-hagenow",
     "nl:das-konnte-ihre-sein",
+    "nl:das-konnte-ihre-sein-wbs-muss-vorhanden-sein",
     "nl:das-konnte-ihre-sein-wbs-muss-vorhanden-sein-1178192",
     "nl:exklusive-neubauwohnung-mit-herrlichem-weitblick",
     "nl:gemutlich-im-dachgeschoss-in-kaufhofnahe",
@@ -264,9 +265,7 @@
     "wz:97330",
     "wz:97339"
   ],
-  "fehler": {
-    "Wentzel Dr.": 2
-  },
+  "fehler": {},
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-28",
   "treffer_zeiten": [
