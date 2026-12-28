@@ -88,6 +88,7 @@
     "is24:400363668",
     "is24:400438822",
     "is24:400584503",
+    "is24:400651481",
     "is24:62048334",
     "lbv:2-zimmer-wohnung-im-1-og",
     "lbv:2-zimmer-wohnung-im-2-og",
@@ -110,6 +111,7 @@
     "mail:9006ca45b0f12607",
     "mail:ac1bb3b1520a7d26",
     "mail:bcbf131cbcba285d",
+    "mail:c537af0ee4f20e15",
     "mail:d0e81572d99988cb",
     "mail:fce7de8c475a26a0",
     "nl:2-5-zimmerwohnung-in-ratzeburg-mit-balkon",
@@ -267,17 +269,16 @@
     "wz:97330",
     "wz:97339"
   ],
-  "fehler": {
-    "Bergerhoff Immobilien": 1,
-    "Wentzel Dr.": 1
-  },
+  "fehler": {},
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-28",
   "treffer_zeiten": [
     "2026-12-23T09:46:22+00:00",
     "2026-12-27T09:46:09+00:00",
     "2026-12-27T13:16:06+00:00",
-    "2026-12-28T13:01:13+00:00"
+    "2026-12-28T13:01:13+00:00",
+    "2026-12-28T18:01:10+00:00",
+    "2026-12-28T18:01:12+00:00"
   ],
   "letzte_wochenmeldung": "2026-12-27",
   "adressen": {
