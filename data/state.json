@@ -160,6 +160,7 @@
     "nl:tolle-dreizimmerwohnung-im-erdgeschoss-mit-balkon-und-dusche",
     "nl:tolle-dreizimmerwohnung-im-erdgeschoss-mit-balkon-und-dusche-1178175",
     "nl:tolle-familienwohnung-mit-balkon-und-vollbad",
+    "nl:tolle-modernisierte-wohnung",
     "nl:tolle-singlewohnung-mit-balkon",
     "nl:tolle-singlewohnung-mit-balkon-1178183",
     "nl:top-modernisierte-zweizimmerwohnung-mit-balkon",
@@ -278,10 +279,7 @@
     "wz:97330",
     "wz:97339"
   ],
-  "fehler": {
-    "Bergerhoff Immobilien": 1,
-    "Wentzel Dr.": 1
-  },
+  "fehler": {},
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-30",
   "treffer_zeiten": [
