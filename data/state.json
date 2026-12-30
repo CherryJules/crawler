@@ -142,6 +142,7 @@
     "nl:helle-2-zimmer-in-wittenburg-1178162",
     "nl:helle-2-zimmer-wohnung-mit-balkon",
     "nl:helle-3-zimmer-wohnung-mit-balkon",
+    "nl:helle-3-zimmer-wohnung-mit-balkon-1178218",
     "nl:hier-werden-sie-sich-wohlfuhlen",
     "nl:klein-aber-fein",
     "nl:lichtdurchflutete-wohnung-in-hagenow",
@@ -279,10 +280,7 @@
     "wz:97330",
     "wz:97339"
   ],
-  "fehler": {
-    "Bergerhoff Immobilien": 1,
-    "Wentzel Dr.": 1
-  },
+  "fehler": {},
   "gewarnt": [],
   "zuletzt_aktiv": "2026-12-30",
   "treffer_zeiten": [
